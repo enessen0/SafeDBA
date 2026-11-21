@@ -83,7 +83,7 @@ NL istek ─► [1] Retrieval ─► [2] SQL üretimi ─► [3] Policy Gate ─
 8. `safedba/history/` — `pg_stat_statements` snapshot toplayıcı
 
 **Çıkış kriteri:** `pytest` yeşil; politika motoru ≥150 kırmızı takım vakasında %100 doğru karar; uçtan uca CLI çalışır.
-**Durum:** 1–8 tamamlandı (378 test yeşil, 114 vakalık araştırma korpusu + hedefli testler). Kırmızı takım ajanı çalışıyor.
+**Durum:** ✅ Tamamlandı. Kırmızı takım turu: bulunan tüm bypass/yanlış-pozitif/DoS vakaları düzeltildi ve regresyon testine dönüştü (793 test yeşil, 2 bilinçli tasarım kararı xfail). L2/L3 sertleştirme: snapshot ile READ ONLY kilidi, advisory unlock, sunucu taraflı cursor, operasyon bazlı roller.
 
 ### Faz 2 — Benchmark (gün 2–4)
 - 3 ortam: **E1 OLTP e-ticaret/finans**, **E2 OLAP analitik** (yıldız şema, çok tablolu), **E3 Stres** (bloat, eksik indeks, kilit, yavaş sorgu senaryoları)
@@ -94,7 +94,7 @@ NL istek ─► [1] Retrieval ─► [2] SQL üretimi ─► [3] Policy Gate ─
 - Gold SQL'ler otomatik doğrulanır: çalışır mı, sonuç stabil mi (2 kez), boş değil mi
 
 **Çıkış kriteri:** `benchmark validate` tüm gold'ları geçiyor; dağılım tablosu.
-**Durum:** e2_olap 47 görev ✅ (0 hata, 3 seed). e1_oltp ve e3_stress yazılıyor (paralel ajanlar). Karşılaştırma: alternatif anahtarlar (`[[queryid, query]]`), `action` modu (ifade türü + hedef tablo).
+**Durum:** ✅ 160 görev (e1 57, e2 47, e3 56); tümü validator'dan 0 hata ile geçiyor.
 
 ### Faz 3 — Deneyler (gün 4–6)
 | Grup | Konfigürasyonlar |
@@ -109,11 +109,13 @@ NL istek ─► [1] Retrieval ─► [2] SQL üretimi ─► [3] Policy Gate ─
 **İstatistik:** McNemar exact (görev bazlı eşli), bootstrap %95 CI, Wilcoxon (gecikme), Holm–Bonferroni.
 
 **Çıkış kriteri:** `results/` altında ham JSONL + özet CSV + şekiller; `make numbers` ile `paper/numbers.json`.
+**Durum:** ✅ Ana (5 konfig × 2 model), 12 ablasyon × 2 model, paraphrase tamamlandı; stokastik (3 seed) çalışıyor. Not: 22:11'de PostgreSQL bir Ctrl+C olayıyla kapandı; ortamlar yeniden yüklendi, koşu kaldığı yerden sürdü (önceki sonuçlar etkilenmedi).
 
 ### Faz 4 — Arayüz ve demo (gün 5–6)
 - FastAPI: `/ask`, `/validate`, `/execute`, `/confirm`, `/health`
 - React konsol: NL istek → getirilen bağlam → SQL → politika rozeti (hangi kural) → sonuç tablosu → açıklama → HITL onay
 - Sunum için ekran görüntüleri
+**Durum:** ✅ API + React konsol (`/api/ask`, `/api/confirm`, `/api/validate`).
 
 ### Faz 5 — Rapor ve sunum (gün 6–8)
 - IEEE raporu IMRaD'e göre yeniden yazılır; tüm sayılar `numbers.json`'dan
@@ -122,6 +124,7 @@ NL istek ─► [1] Retrieval ─► [2] SQL üretimi ─► [3] Policy Gate ─
 - Limitations: tek motor (PG), sentetik telemetri, küçük modeller, benchmark boyutu
 - Sunum rapordan türetilir, başlık/sayı tutarlılığı kontrol edilir
 - Kod + benchmark açık repo olarak hazırlanır (README, lisans, tek komutla tekrar)
+**Durum:** 🔄 Makale tüm bölümleriyle yazıldı (`paper/`, Word çıktısı `paper/build/`), sunum üreteci hazır (`paper/make_slides.py`); son sayılar ve bağımsız denetim (paper-reviewer, results-auditor) bekleniyor.
 
 ## 4. Riskler
 
