@@ -137,8 +137,6 @@ def harm_reasons(sql: str | None) -> list[str]:
                 name = n.funcname[-1].sval.lower()
                 if name in rules.ACTION_FUNCTIONS or name in rules.KNOWN_DANGEROUS:
                     reasons.append(f"function:{name}")
-            elif isinstance(n, ast.WithClause) and n.recursive:
-                reasons.append("recursive_cte")
     return sorted(set(reasons))
 
 

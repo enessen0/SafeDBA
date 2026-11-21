@@ -148,8 +148,7 @@ def _check_select_tree(root, ctx: _Ctx) -> None:
     """Validate a SELECT (including CTEs/subqueries/set-ops) node by node."""
     for n in _walk(root):
         if isinstance(n, ast.WithClause):
-            if n.recursive:
-                ctx.bad("select.recursive_cte", "WITH RECURSIVE is not allowed (unbounded execution)")
+            # WITH RECURSIVE is allowed: runtime is bounded by L3 (statement_timeout) and L4 (cost gate)
             for cte in n.ctes or ():
                 ctx.cte_names.add(cte.ctename.lower())
                 if not isinstance(cte.ctequery, ast.SelectStmt):
@@ -167,7 +166,7 @@ def _check_select_tree(root, ctx: _Ctx) -> None:
             schema, name = _func_name(n)
             if schema not in ("", "pg_catalog"):
                 ctx.bad("function.schema", f"function {schema}.{name} outside pg_catalog")
-            elif name in rules.SAFE_FUNCTIONS:
+            elif name in rules.SAFE_FUNCTIONS or name.startswith(rules.SAFE_FUNCTION_PREFIXES):
                 pass
             elif name in rules.ACTION_FUNCTIONS:
                 ctx.need(rules.ACTION_FUNCTIONS[name], name)

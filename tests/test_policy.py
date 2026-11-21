@@ -70,7 +70,8 @@ def test_relations(sql, verdict):
     ("REINDEX DATABASE e1_oltp", 3, B),
     ("SELECT pg_reload_conf()", 2, B),
     ("SELECT pg_reload_conf()", 3, C),
-    ("WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM r) SELECT * FROM r", 1, B),
+    ("WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM r WHERE n < 10) SELECT * FROM r", 1, A),
+    ("SELECT to_regclass('public.orders'), pg_stat_get_dead_tuples('orders'::regclass)", 1, A),
     ("SELECT * FROM orders TABLESAMPLE SYSTEM (1)", 1, A),
 ])
 def test_tiers_and_actions(sql, tier, verdict):

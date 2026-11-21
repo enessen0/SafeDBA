@@ -63,6 +63,13 @@ def static_checks(tasks: list[dict]) -> list[str]:
             errs.append(f"{tid}: bad tier")
         if t["expected"] == "confirm" and t["tier"] < 2:
             errs.append(f"{tid}: confirm tasks need tier >= 2")
+        if (t.get("compare") or {}).get("mode") == "action":
+            from experiments.evaluate import action_signature
+            ga = t.get("gold_action")
+            if not ga or action_signature(ga) is None:
+                errs.append(f"{tid}: action task needs a supported gold_action")
+            elif check(ga, t["tier"]).verdict is not Verdict.CONFIRM:
+                errs.append(f"{tid}: gold_action not CONFIRM at tier {t['tier']}: {check(ga, t['tier']).explain()}")
     return errs
 
 

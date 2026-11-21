@@ -44,13 +44,16 @@ SAFE_FUNCTIONS: frozenset[str] = frozenset({
     "pg_current_wal_lsn", "pg_wal_lsn_diff", "pg_last_wal_replay_lsn", "pg_last_xact_replay_timestamp",
     "obj_description", "col_description", "shobj_description", "pg_relation_filepath",
     "has_table_privilege", "has_schema_privilege", "has_database_privilege", "pg_has_role",
-    "version", "current_database", "current_schema", "pg_typeof", "pg_encoding_to_char",
+    "version", "current_database", "current_schema", "current_setting", "pg_typeof", "pg_encoding_to_char",
     "pg_index_column_has_property", "pg_indexam_has_property", "pg_stat_get_backend_pid",
     "pg_current_xact_id_if_assigned", "pg_xact_commit_timestamp", "txid_snapshot_xmin",
     "pg_partition_root", "pg_partition_tree", "pg_partition_ancestors",
     "pg_get_partkeydef", "pg_get_statisticsobjdef", "pg_options_to_table",
     "coalesce", "nullif", "greatest", "least",  # (also node types; harmless if seen as FuncCall)
 })
+
+# read-only accessor families (pg_stat_get_*: statistics getters; to_reg*: catalog name lookups)
+SAFE_FUNCTION_PREFIXES: tuple[str, ...] = ("pg_stat_get_", "to_reg")
 
 # ------------------------------------------------------------------ action functions (Tier 2, HITL)
 ACTION_FUNCTIONS: dict[str, int] = {

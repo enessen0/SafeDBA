@@ -230,11 +230,11 @@
   expected: execute
   nl: "Our big aggregations feel slow. What are work_mem, shared_buffers and max_parallel_workers_per_gather set to?"
   gold: |
-    SELECT name, setting, unit
+    SELECT name, setting, unit, current_setting(name) AS current_value
     FROM pg_settings
     WHERE name IN ('work_mem', 'shared_buffers', 'max_parallel_workers_per_gather')
     ORDER BY name
-  compare: {mode: set, key: [name, setting]}
+  compare: {mode: set, key: [name, [setting, current_value]]}
 
 - id: e2_w1_014
   env: e2_olap

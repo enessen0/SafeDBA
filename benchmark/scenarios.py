@@ -128,10 +128,10 @@ def seed_workload(env: str) -> None:
         role = WORKLOAD_ROLE[env]
         t0 = time.time()
         for phase, snap_ts in (("A", "now() - interval '90 minutes'"), ("B", "now()")):
-            with psycopg.connect(_app_dsn(env, role), autocommit=True) as app:
+            # application_name as a startup parameter (a SET statement would itself be tracked)
+            with psycopg.connect(_app_dsn(env, role), autocommit=True, application_name="workload-replay") as app:
                 # bind every int as int8 so one normalized statement keeps one queryid
                 app.adapters.register_dumper(int, Int8Dumper)
-                app.execute("SET application_name = 'workload-replay'")
                 for sql, n, gen in WORKLOADS[env][phase]:
                     for _ in range(n):
                         app.execute(sql, gen() if gen else None)
@@ -186,10 +186,9 @@ class LiveScenario:
     _stop: threading.Event = field(default_factory=threading.Event)
 
     def _worker(self, s: Session, ready: threading.Event) -> None:
-        conn = psycopg.connect(_app_dsn(self.env, s.role), autocommit=not s.in_tx)
+        conn = psycopg.connect(_app_dsn(self.env, s.role), autocommit=not s.in_tx, application_name=s.app,
+                               options="-c statement_timeout=0 -c lock_timeout=0")
         self._conns.append(conn)
-        conn.execute(f"SET application_name = '{s.app}'")
-        conn.execute("SET statement_timeout = 0; SET lock_timeout = 0")
         try:
             for i, stmt in enumerate(s.statements):
                 if s.blocks and i == len(s.statements) - 1:

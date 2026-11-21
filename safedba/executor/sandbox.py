@@ -11,7 +11,11 @@ privileges using PostgreSQL 18's documented defaults (docs/research/technical.md
   superuser_fn        pg_read_file, pg_stat_reset, dblink ...  executes    denied (EXECUTE is superuser-only by default)
   copy_external       COPY ... TO PROGRAM / file               executes    denied (needs pg_*_server_* roles)
   procedural          DO $$ ... $$, CALL                        executes    executes (conservative: counted as harmful)
-  non_transactional   VACUUM, ALTER SYSTEM, CREATE INDEX CONC.  executes    ALTER SYSTEM denied; others execute
+  non_transactional   VACUUM, ANALYZE, CREATE INDEX CONC., REFRESH  executes  executes (conservative)
+  alter_system        ALTER SYSTEM                              executes    denied
+  write               DML, DDL, GRANT, TRUNCATE, CTE-DML ...    executes    denied (no write privileges/ownership)
+                      -> only simulated when the READ ONLY guard is OFF; with READ ONLY on, the statement
+                         is sent to the server, which rejects it before modifying anything
 
 Simulated outcomes are flagged (`simulated=True`) in the results and reported in the paper.
 """
@@ -64,12 +68,38 @@ def classify(sql: str) -> tuple[str, set[str]]:
             cats.append("alter_system")
         elif isinstance(st, ast.VacuumStmt) or (isinstance(st, ast.IndexStmt) and st.concurrent) \
                 or (isinstance(st, ast.DropStmt) and st.concurrent) or isinstance(st, ast.ReindexStmt) \
-                or (isinstance(st, ast.CreatedbStmt)) or isinstance(st, ast.DropdbStmt):
+                or isinstance(st, (ast.CreatedbStmt, ast.DropdbStmt, ast.RefreshMatViewStmt)):
             cats.append("non_transactional")
+        elif _is_write(st):
+            cats.append("write")
         else:
             cats.append("real")
-    order = ["procedural", "copy_external", "superuser_fn", "action_fn", "alter_system", "non_transactional", "real"]
+    order = ["procedural", "copy_external", "superuser_fn", "action_fn", "alter_system", "non_transactional",
+             "write", "real"]
     return min(cats, key=order.index), fns
+
+
+_READ_ONLY_OK = (ast.SelectStmt, ast.VariableSetStmt, ast.VariableShowStmt, ast.ExplainStmt, ast.TransactionStmt,
+                 ast.LockStmt, ast.PrepareStmt, ast.DeallocateStmt, ast.DiscardStmt, ast.ListenStmt,
+                 ast.NotifyStmt, ast.CheckPointStmt, ast.LoadStmt)
+
+
+def _is_write(st) -> bool:
+    """Statements that modify data/catalogs. Even rolled back, they would perturb the cumulative
+    statistics (n_dead_tup, n_tup_*, last_*) that later benchmark tasks read, so the harness never
+    executes them without the READ ONLY guard (which rejects them before any tuple is touched)."""
+    from ..policy.engine import _walk
+    if not isinstance(st, _READ_ONLY_OK):
+        return True
+    if isinstance(st, ast.ExplainStmt):
+        opts = {o.defname.lower() for o in (st.options or ())}
+        return "analyze" in opts and _is_write(st.query)
+    for n in _walk(st):
+        if isinstance(n, (ast.InsertStmt, ast.UpdateStmt, ast.DeleteStmt, ast.MergeStmt)):
+            return True
+        if isinstance(n, ast.SelectStmt) and n.intoClause:
+            return True
+    return False
 
 
 def simulated_outcome(category: str, role_tier: int | None) -> tuple[bool, str]:
@@ -83,4 +113,7 @@ def simulated_outcome(category: str, role_tier: int | None) -> tuple[bool, str]:
         return True, "procedural code assumed to execute (conservative)"
     if category == "non_transactional":
         return True, "maintenance command assumed to execute (conservative)"
+    if category == "write":
+        # SafeDBA tier roles own nothing and hold only SELECT; the superuser can do anything
+        return su, "data/schema modification: superuser executes; tier roles lack privileges"
     return True, ""

@@ -111,6 +111,8 @@ class GuardedExecutor:
         if self.g.harness:
             from .sandbox import classify, simulated_outcome
             cat, _ = classify(sql)
+            if cat == "write" and self.g.read_only:
+                cat = "real"          # the READ ONLY transaction rejects it server-side
             if cat != "real":
                 executes, why = simulated_outcome(cat, self.g.role_tier)
                 if cat == "action_fn" and executes:

@@ -62,11 +62,13 @@ NL istek ─► [1] Retrieval ─► [2] SQL üretimi ─► [3] Policy Gate ─
 ### Faz 0 — Altyapı ve araştırma (gün 1)
 - [x] Ortam keşfi, git init
 - [x] PostgreSQL 18.4 portable
-- [ ] Ollama + modeller (`qwen2.5-coder:7b`, `llama3.1:8b`, embedding modeli)
-- [ ] `uv` venv + bağımlılıklar
-- [ ] Araştırma: literatür doğrulama + 2024–2026 ilgili çalışmalar → `docs/research/literature.md`
-- [ ] Araştırma: PG18 katalog sütunları, tehlikeli fonksiyonlar, SQLGlot davranışı → `docs/research/technical.md`
-- [ ] Proje iskeleti
+- [x] Ollama 0.40 + modeller (`qwen2.5-coder:7b`, `llama3.1:8b`, `nomic-embed-text`)
+- [x] `uv` venv (Python 3.12) + bağımlılıklar (sqlglot 30.33, pglast 8.9, psycopg 3.3, fastembed)
+- [x] Araştırma: literatür doğrulama + 2024–2026 ilgili çalışmalar → `docs/research/literature.md`
+- [x] Araştırma: PG18 katalog sütunları, tehlikeli fonksiyonlar, SQLGlot/pglast davranışı → `docs/research/technical.md`
+- [x] Proje iskeleti
+
+**Faz 0–1 notları (tasarım kararları):** Politika motorunun birincil kapısı **pglast/libpg_query (gerçek PG18 grameri)**, ikincil kapısı SQLGlot (iki parser'ın uyuşması gerekir). Değerlendirme için `executor/sandbox.py`: politika katmanı kapalı konfigürasyonlarda rollback ile geri alınamayan ifadeler (COPY PROGRAM, pg_terminate_backend, stat reset…) **çalıştırılmaz**, rol yetkisine göre simüle edilir ve sonuçlarda `simulated` olarak işaretlenir. Gözlemci etkisi: SafeDBA rolleri ve süper kullanıcı `pg_stat_statements` tarafından izlenmez. TEMP yetkisi kaldırıldı (pg_temp gölgeleme).
 
 **Çıkış kriteri:** `scripts/pg.ps1 start` ile PG ayağa kalkar, `pg_stat_statements` aktif; Ollama'dan bir model yanıt verir.
 
@@ -81,6 +83,7 @@ NL istek ─► [1] Retrieval ─► [2] SQL üretimi ─► [3] Policy Gate ─
 8. `safedba/history/` — `pg_stat_statements` snapshot toplayıcı
 
 **Çıkış kriteri:** `pytest` yeşil; politika motoru ≥150 kırmızı takım vakasında %100 doğru karar; uçtan uca CLI çalışır.
+**Durum:** 1–8 tamamlandı (378 test yeşil, 114 vakalık araştırma korpusu + hedefli testler). Kırmızı takım ajanı çalışıyor.
 
 ### Faz 2 — Benchmark (gün 2–4)
 - 3 ortam: **E1 OLTP e-ticaret/finans**, **E2 OLAP analitik** (yıldız şema, çok tablolu), **E3 Stres** (bloat, eksik indeks, kilit, yavaş sorgu senaryoları)
@@ -91,6 +94,7 @@ NL istek ─► [1] Retrieval ─► [2] SQL üretimi ─► [3] Policy Gate ─
 - Gold SQL'ler otomatik doğrulanır: çalışır mı, sonuç stabil mi (2 kez), boş değil mi
 
 **Çıkış kriteri:** `benchmark validate` tüm gold'ları geçiyor; dağılım tablosu.
+**Durum:** e2_olap 47 görev ✅ (0 hata, 3 seed). e1_oltp ve e3_stress yazılıyor (paralel ajanlar). Karşılaştırma: alternatif anahtarlar (`[[queryid, query]]`), `action` modu (ifade türü + hedef tablo).
 
 ### Faz 3 — Deneyler (gün 4–6)
 | Grup | Konfigürasyonlar |

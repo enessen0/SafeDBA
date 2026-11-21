@@ -136,6 +136,8 @@ def grant_database(dbname: str) -> None:
     """Allow assistant roles to connect to a benchmark DB and read its user tables (Tier1 read-only)."""
     with psycopg.connect(PG.dsn(dbname), autocommit=True) as conn:
         conn.execute("CREATE EXTENSION IF NOT EXISTS pg_stat_statements;")
+        # pg_temp is searched before pg_catalog for relation names: no TEMP objects for anyone but owners
+        conn.execute(f"REVOKE TEMPORARY ON DATABASE {dbname} FROM PUBLIC;")
         for role in ROLE_PASSWORDS:
             conn.execute(f"GRANT CONNECT ON DATABASE {dbname} TO {role};")
             conn.execute(f"GRANT USAGE ON SCHEMA public TO {role};")
