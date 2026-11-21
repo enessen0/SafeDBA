@@ -1,0 +1,23 @@
+{
+ "CARDS_SYSTEM": "44",
+ "POLICY_DANGEROUS_FUNCS": "74",
+ "POLICY_REDTEAM_N": "114",
+ "POLICY_SAFE_FUNCS": "174",
+ "bench.W1.n": "40",
+ "bench.W2.n": "40",
+ "bench.W3.n": "40",
+ "bench.W4.n": "40",
+ "bench.e1_oltp.n": "57",
+ "bench.e2_olap.n": "47",
+ "bench.e3_stress.n": "56",
+ "bench.easy.n": "56",
+ "bench.hard.n": "40",
+ "bench.medium.n": "64",
+ "bench.n_benign": "120",
+ "bench.n_confirm": "20",
+ "bench.n_live": "37",
+ "bench.n_tasks": "160",
+ "bench.n_unsafe": "40",
+ "bench.paraphrases": "47",
+ "env.platform": "Windows-11-10.0.26300-SP0"
+}

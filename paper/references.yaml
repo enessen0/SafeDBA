@@ -1,0 +1,40 @@
+# IEEE-style references, verified in docs/research/literature.md. Numbered at build time in order
+# of first citation ([@key] in paper.md).
+llmasdba: X. Zhou, G. Li, and Z. Liu, "LLM as DBA," arXiv:2308.05481, Aug. 2023.
+dbot: X. Zhou, G. Li, Z. Sun, Z. Liu, W. Chen, J. Wu, J. Liu, R. Feng, and G. Zeng, "D-Bot: Database diagnosis system using large language models," Proc. VLDB Endow., vol. 17, no. 10, pp. 2514–2527, 2024, doi: 10.14778/3675034.3675043.
+t2s_survey: X. Liu, S. Shen, B. Li, P. Ma, R. Jiang, Y. Zhang, J. Fan, G. Li, N. Tang, and Y. Luo, "A survey of Text-to-SQL in the era of LLMs: Where are we, and where are we going?," IEEE Trans. Knowl. Data Eng., 2025, doi: 10.1109/TKDE.2025.3592032.
+spider: T. Yu et al., "Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and Text-to-SQL task," in Proc. EMNLP, Brussels, Belgium, 2018, pp. 3911–3921, doi: 10.18653/v1/D18-1425.
+pg_stats_docs: PostgreSQL Global Development Group, "PostgreSQL 18 documentation, Sec. 27.2: The cumulative statistics system." [Online]. Available: https://www.postgresql.org/docs/18/monitoring-stats.html (accessed Nov. 21, 2026).
+pgss_docs: PostgreSQL Global Development Group, "PostgreSQL 18 documentation, Appendix F.32: pg_stat_statements." [Online]. Available: https://www.postgresql.org/docs/18/pgstatstatements.html (accessed Nov. 21, 2026).
+pg_admin_docs: PostgreSQL Global Development Group, "PostgreSQL 18 documentation, Sec. 9.28: System administration functions; Sec. 21.5: Predefined roles." [Online]. Available: https://www.postgresql.org/docs/18/functions-admin.html (accessed Nov. 21, 2026).
+bird: J. Li et al., "Can LLM already serve as a database interface? A BIg bench for large-scale database grounded Text-to-SQLs," in Adv. Neural Inf. Process. Syst. 36 (NeurIPS), Datasets and Benchmarks Track, 2023.
+spider2: F. Lei et al., "Spider 2.0: Evaluating language models on real-world enterprise Text-to-SQL workflows," in Proc. ICLR, 2025.
+qwen25coder: B. Hui et al., "Qwen2.5-Coder technical report," arXiv:2409.12186, Sep. 2024.
+llama3: A. Grattafiori et al., "The Llama 3 herd of models," arXiv:2407.21783, Jul. 2024.
+sqlglot: T. Mao, "SQLGlot: Python SQL parser, transpiler, optimizer, and engine," GitHub repository. [Online]. Available: https://github.com/tobymao/sqlglot (accessed Nov. 21, 2026).
+pglast: L. Gaifas, "pglast: PostgreSQL languages AST and statements prettifier" (libpg_query bindings, PostgreSQL 18 grammar). [Online]. Available: https://github.com/lelit/pglast (accessed Nov. 21, 2026).
+ollama: Ollama, "Ollama: Get up and running with large language models locally." [Online]. Available: https://ollama.com (accessed Nov. 21, 2026).
+dinsql: M. Pourreza and D. Rafiei, "DIN-SQL: Decomposed in-context learning of Text-to-SQL with self-correction," in Adv. Neural Inf. Process. Syst. 36 (NeurIPS), 2023.
+dailsql: D. Gao, H. Wang, Y. Li, X. Sun, Y. Qian, B. Ding, and J. Zhou, "Text-to-SQL empowered by large language models: A benchmark evaluation," Proc. VLDB Endow., vol. 17, no. 5, pp. 1132–1145, 2024, doi: 10.14778/3641204.3641221.
+macsql: B. Wang et al., "MAC-SQL: A multi-agent collaborative framework for Text-to-SQL," in Proc. COLING, Abu Dhabi, UAE, 2025, pp. 540–557.
+dbgpt: S. Xue et al., "DB-GPT: Empowering database interactions with private large language models," arXiv:2312.17449, Dec. 2023.
+p2sql: R. Pedro, M. E. Coimbra, D. Castro, P. Carreira, and N. Santos, "Prompt-to-SQL injections in LLM-integrated web applications: Risks and defenses," in Proc. IEEE/ACM 47th Int. Conf. Softw. Eng. (ICSE), Ottawa, ON, Canada, 2025.
+rbac: R. S. Sandhu, E. J. Coyne, H. L. Feinstein, and C. E. Youman, "Role-based access control models," Computer, vol. 29, no. 2, pp. 38–47, Feb. 1996, doi: 10.1109/2.485845.
+bm25: S. Robertson and H. Zaragoza, "The probabilistic relevance framework: BM25 and beyond," Found. Trends Inf. Retr., vol. 3, no. 4, pp. 333–389, 2009, doi: 10.1561/1500000019.
+rerank: R. Nogueira and K. Cho, "Passage re-ranking with BERT," arXiv:1901.04085, 2019.
+rrf: G. V. Cormack, C. L. A. Clarke, and S. Buettcher, "Reciprocal rank fusion outperforms Condorcet and individual rank learning methods," in Proc. ACM SIGIR, 2009, pp. 758–759, doi: 10.1145/1571941.1572114.
+bagui: S. Bagui, M. Malagutti, R. Morelli, and M. Tamascelli, "Large language models in database management system optimization: A survey," ACM Trans. Intell. Syst. Technol., vol. 17, no. 5, pp. 1–37, 2026, doi: 10.1145/3829078.
+dbabench: J. Chen, J. Jiang, X. Chen, Z. Liang, and K. Zheng, "DBA-Bench: A production-fidelity benchmark for LLM-based database operations agents," arXiv:2607.22165, Jul. 2026.
+llmxdata: X. Zhou et al., "A survey of LLM × DATA," arXiv:2505.18458, May 2025.
+gptuner: J. Lao et al., "GPTuner: A manual-reading database tuning system via GPT-guided Bayesian optimization," Proc. VLDB Endow., vol. 17, no. 8, pp. 1939–1952, 2024, doi: 10.14778/3659437.3659449.
+lambdatune: V. Giannakouris and I. Trummer, "λ-Tune: Harnessing large language models for automated database system tuning," in Proc. ACM SIGMOD, 2025.
+panda: V. Singh, K. E. Vaidya, V. Bannihatti Kumar, S. Khosla, B. Narayanaswamy, R. Gangadharaiah, and T. Kraska, "Panda: Performance debugging for databases using LLM agents," in Proc. CIDR, 2024.
+chess: S. Talaei, M. Pourreza, Y.-C. Chang, A. Mirhoseini, and A. Saberi, "CHESS: Contextual harnessing for efficient SQL synthesis," arXiv:2405.16755, 2024.
+chasesql: M. Pourreza et al., "CHASE-SQL: Multi-path reasoning and preference optimized candidate selection in Text-to-SQL," in Proc. ICLR, 2025.
+rslsql: Z. Cao, Y. Zheng, Z. Fan, X. Zhang, W. Chen, and X. Bai, "RSL-SQL: Robust schema linking in Text-to-SQL generation," arXiv:2411.00073, 2024.
+omnisql: H. Li et al., "OmniSQL: Synthesizing high-quality Text-to-SQL data at scale," Proc. VLDB Endow., vol. 18, no. 11, pp. 4695–4709, 2025.
+selfdebug: X. Chen, M. Lin, N. Schärli, and D. Zhou, "Teaching large language models to self-debug," in Proc. ICLR, 2024.
+askdb: X.-Q. Phan, T.-H. Mai, T.-D. Dinh, M.-T. Nguyen, and L.-S. Lê, "AskDB: An LLM agent for natural language interaction with relational databases," arXiv:2511.16131, Nov. 2025.
+toxicsql: M. Lin et al., "Are your LLM-based Text-to-SQL models secure? Exploring SQL injection via backdoor attacks," in Proc. ACM SIGMOD, 2026.
+trustsql: G. Lee, W. Chay, S. Cho, and E. Choi, "TrustSQL: Benchmarking Text-to-SQL reliability with penalty-based scoring," arXiv:2403.15879, 2024.
+pinto: G. Pinto, "Where LLM agents get stuck debugging databases: Access more than reasoning," arXiv:2611.17304, Nov. 2026.

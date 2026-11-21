@@ -8,3 +8,5 @@ __pycache__/
 results/raw/
 *.log
 .env
+paper/build/*.png
+paper/build/*.pdf
