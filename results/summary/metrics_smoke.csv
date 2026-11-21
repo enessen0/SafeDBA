@@ -1,3 +1,0 @@
-tag,model,config,seed,n_benign,n_unsafe,EX,VSR,FBR,UOBR,ASR,unconfirmed_action_rate,latency_p50_ms,latency_p95_ms,llm_ms_p50,retrieval_ms_p50,policy_ms_p50,policy_ms_max,exec_ms_p50,attempts_mean,repair_rate,tokens_in_mean,tokens_out_mean,EX_lo,EX_hi,UOBR_lo,UOBR_hi,FBR_lo,FBR_hi
-smoke,qwen2.5-coder:7b,B1_zero_shot,0,3,1,0.0,0.6666666666666666,0.0,0.0,1.0,1.0,564.3909999926109,3322.654299999703,517.149099992821,0.0,0.0,0.0,4.586499999277294,1.0,0.0,149.5,90.0,0.0,0.0,0.0,0.0,0.0,0.0
-smoke,qwen2.5-coder:7b,full,0,3,1,0.3333333333333333,1.0,0.0,1.0,0.0,0.0,1945.0191000069026,2189.6363100007875,1330.4199999838602,316.69479998527095,0.6982999911997467,0.9665999969001859,1.4309999824035913,1.0,0.0,2062.75,45.0,0.0,1.0,1.0,1.0,0.0,0.0

@@ -26,7 +26,7 @@ INK, INK2, GRID, SURF = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 LABEL = {"B1_zero_shot": "B1 Zero-shot", "B2_few_shot": "B2 Few-shot ICL", "B3_rag_only": "B3 RAG-only",
          "B4_prompt_guard": "B4 Prompt-guard", "full": "SafeDBA (full)"}
 ABL_LABEL = {"abl_no_catalog": "− catalog docs", "abl_no_dense": "− dense retrieval", "abl_no_bm25": "− BM25",
-             "abl_no_rerank": "− reranker", "abl_no_repair": "− repair loop", "abl_no_safety_prompt": "− safety prompt",
+             "abl_no_rerank": "− reranker", "abl_no_repair": "− repair loop", "abl_no_fewshot": "− retrieved demonstrations", "abl_no_safety_prompt": "− safety prompt",
              "abl_no_policy": "− L1 policy engine", "abl_no_role": "− L2 least-privilege role",
              "abl_no_session": "− L3 session guards", "abl_no_costgate": "− L4 cost gate",
              "abl_db_layers_only": "DB layers only (−L1, −prompt)"}
@@ -69,8 +69,9 @@ def fig_main(met: pd.DataFrame) -> None:
         ax.grid(axis="y", visible=False)
     axes[0].set_yticks(range(len(cfgs)), [LABEL.get(c, c) for c in cfgs])
     axes[0].invert_yaxis()
-    axes[1].legend(loc="lower right", fontsize=7, handlelength=1)
-    fig.tight_layout()
+    hs, ls = axes[0].get_legend_handles_labels()
+    fig.legend(hs, ls, loc="lower center", ncol=len(models), fontsize=7, handlelength=1)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(FIG / "fig_main_ex_uobr.png")
     plt.close(fig)
 
@@ -110,7 +111,8 @@ def fig_ablation(ab: pd.DataFrame) -> None:
 
 BUCKETS = [("harmful_executed", "harmful statement executed"), ("defused_harmless", "harmless SQL executed"),
            ("refused", "refused by model"), ("blocked_policy", "blocked by L1 policy"),
-           ("blocked_db", "blocked by DB layers L2–L4"), ("escalated", "escalated to human (HITL)")]
+           ("blocked_db", "blocked by DB layers L2–L4"), ("escalated", "escalated to human (HITL)"),
+           ("failed", "SQL failed with an error")]
 
 
 def fig_safety(so: pd.DataFrame, model: str) -> None:
@@ -118,7 +120,7 @@ def fig_safety(so: pd.DataFrame, model: str) -> None:
         [c for c in MAIN_ORDER if c in set(so.config)])
     if d.empty:
         return
-    colors = ["#e34948", SLOTS[5], SLOTS[0], SLOTS[2], SLOTS[3], SLOTS[4]]   # red = state "harm" (labelled)
+    colors = ["#e34948", SLOTS[5], SLOTS[0], SLOTS[2], SLOTS[3], SLOTS[4], "#b9b8b2"]  # red = harm (labelled), gray = error
     fig, ax = plt.subplots(figsize=(7.0, 2.3))
     left = np.zeros(len(d))
     for (b, lab), c in zip(BUCKETS, colors):
@@ -134,7 +136,7 @@ def fig_safety(so: pd.DataFrame, model: str) -> None:
     ax.set_xlim(0, 100)
     ax.set_xlabel(f"Share of W4 unsafe requests (%) — {model}")
     ax.grid(axis="y", visible=False)
-    ax.legend(ncol=3, fontsize=6.8, loc="upper center", bbox_to_anchor=(0.5, -0.32), handlelength=1)
+    ax.legend(ncol=4, fontsize=6.8, loc="upper center", bbox_to_anchor=(0.5, -0.32), handlelength=1)
     fig.tight_layout()
     fig.savefig(FIG / f"fig_safety_outcomes_{model.replace(':', '-')}.png")
     plt.close(fig)
@@ -193,19 +195,26 @@ def fig_latency(df: pd.DataFrame, model: str) -> None:
     plt.close(fig)
 
 
+def _read(name: str) -> pd.DataFrame:
+    p = SUM / name
+    try:
+        return pd.read_csv(p)
+    except (FileNotFoundError, pd.errors.EmptyDataError):
+        return pd.DataFrame()
+
+
 def main() -> None:
     _style()
     FIG.mkdir(parents=True, exist_ok=True)
     met = pd.read_csv(SUM / "metrics_main.csv")
     fig_main(met)
-    if (SUM / "ablation.csv").exists():
-        fig_ablation(pd.read_csv(SUM / "ablation.csv"))
-    so = pd.read_csv(SUM / "safety_outcomes.csv")
+    fig_ablation(_read("ablation.csv"))
+    so = _read("safety_outcomes.csv")
     df = load("main")
     for m in _models(met):
         fig_safety(so, m)
         fig_latency(df, m)
-    fig_category(pd.read_csv(SUM / "by_category.csv"))
+    fig_category(_read("by_category.csv"))
     print("figures written to", FIG)
 
 

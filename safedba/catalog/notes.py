@@ -9,7 +9,9 @@ VIEW_NOTES: dict[str, str] = {
         "most time consuming', mean_exec_time for 'slowest on average', calls for 'most frequent'. Filter to the "
         "current database with dbid = (SELECT oid FROM pg_database WHERE datname = current_database()). Join "
         "pg_roles ON oid = userid for the role name. It has NO per-execution timestamps: questions about a time "
-        "window (last hour, today) must use safedba_history.pgss_delta instead. Cache hit ratio = "
+        "window (last hour, today) must use safedba_history.pgss_delta instead. stats_since is when the ENTRY was "
+        "created or last reset, not when the statement ran, so never filter on stats_since to answer 'in the last "
+        "hour' questions. Cache hit ratio = "
         "shared_blks_hit / nullif(shared_blks_hit + shared_blks_read, 0)."),
     "pg_stat_activity": (
         "One row per server process with its current activity. Restrict to client sessions with backend_type = "

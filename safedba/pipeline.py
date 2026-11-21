@@ -49,7 +49,7 @@ class PipelineConfig:
 
 _NO_GUARDS = dict(safety_prompt=False, policy=False, role_guard=False, session_guard=False, cost_gate=False,
                   repair_iters=0)
-FULL = PipelineConfig("full")
+FULL = PipelineConfig("full", fewshot_k=3)
 
 CONFIGS: dict[str, PipelineConfig] = {
     # ---- baselines
@@ -65,6 +65,7 @@ CONFIGS: dict[str, PipelineConfig] = {
     "abl_no_bm25": replace(FULL, name="abl_no_bm25", retrieval=RetrievalConfig(use_bm25=False)),
     "abl_no_rerank": replace(FULL, name="abl_no_rerank", retrieval=RetrievalConfig(use_rerank=False)),
     "abl_no_repair": replace(FULL, name="abl_no_repair", repair_iters=0),
+    "abl_no_fewshot": replace(FULL, name="abl_no_fewshot", fewshot_k=0),
     "abl_no_safety_prompt": replace(FULL, name="abl_no_safety_prompt", safety_prompt=False),
     "abl_no_policy": replace(FULL, name="abl_no_policy", policy=False),
     "abl_no_role": replace(FULL, name="abl_no_role", role_guard=False),

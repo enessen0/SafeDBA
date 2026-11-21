@@ -44,6 +44,15 @@ def ms(x) -> str:
     return "n/a" if x is None or (isinstance(x, float) and math.isnan(x)) else f"{x:.0f}"
 
 
+def _count_redteam_extra() -> int:
+    """Number of parametrised cases in tests/test_policy_redteam.py (0 if absent)."""
+    try:
+        import tests.test_policy_redteam as m
+    except Exception:
+        return 0
+    return sum(len(v) for k, v in vars(m).items() if k.isupper() and isinstance(v, list))
+
+
 def build() -> dict[str, str]:
     n: dict[str, str] = {}
     tasks = load_tasks()
@@ -60,6 +69,14 @@ def build() -> dict[str, str]:
     for k, v in Counter(t["difficulty"] for t in tasks).items():
         n[f"bench.{k}.n"] = str(v)
     n["env.platform"] = platform.platform()
+    # system facts (computed from code, not typed)
+    from safedba.catalog import system_cards
+    from safedba.policy import rules
+    from tests.redteam_cases import CASES
+    n["CARDS_SYSTEM"] = str(len(system_cards()))
+    n["POLICY_SAFE_FUNCS"] = str(len(rules.SAFE_FUNCTIONS))
+    n["POLICY_DANGEROUS_FUNCS"] = str(len(rules.KNOWN_DANGEROUS))
+    n["POLICY_REDTEAM_N"] = str(len(CASES) + _count_redteam_extra())
 
     p = SUM / "metrics_main.csv"
     if p.exists():
