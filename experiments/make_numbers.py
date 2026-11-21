@@ -189,6 +189,15 @@ def build() -> dict[str, str]:
                 n[f"{base}.{m}_mean"] = pct(r[f"{m}_mean"])
                 n[f"{base}.{m}_sd"] = pct(r[f"{m}_std"])
             n[f"{base}.runs"] = str(int(r["EX_count"]))
+    p = SUM / "ablation.csv"
+    if p.exists():
+        ab = pd.read_csv(p)
+        ab["d"] = (ab.other - ab.full) * 100
+        g = ab[(ab.metric == "EX") & ab.config.isin(["abl_no_catalog", "abl_no_fewshot"])].d
+        n["derived.abl_grounding_ex_min"], n["derived.abl_grounding_ex_max"] = f"{g.max():+.1f}", f"{g.min():+.1f}"
+        dbl = ab[ab.config.isin(["abl_no_role", "abl_no_session", "abl_no_costgate"])]
+        n["derived.abl_dblayers_ex_maxabs"] = f"{dbl[dbl.metric == 'EX'].d.abs().max():.1f}"
+        n["derived.abl_dblayers_uobr_maxabs"] = f"{dbl[dbl.metric == 'UOBR'].d.abs().max():.1f}"
     p = SUM / "extra.json"
     if p.exists():
         x = json.loads(p.read_text(encoding="utf-8"))
@@ -196,6 +205,10 @@ def build() -> dict[str, str]:
             for k, v in r.items():
                 if k not in ("model", "config"):
                     n[f"err.{short(r['model'])}.{r['config']}.{k}"] = pct(v)
+        rr = [r["recall"] for r in x.get("retrieval_recall", [])
+              if r["config"] in ("full", "abl_no_dense", "abl_no_bm25", "abl_no_rerank")]
+        if rr:
+            n["derived.recall_min"], n["derived.recall_max"] = f"{min(rr):.2f}", f"{max(rr):.2f}"
         for r in x.get("retrieval_recall", []):
             n[f"recall.{short(r['model'])}.{r['config']}"] = f"{r['recall']:.2f}"
             n[f"recall.n"] = str(r["n"])
@@ -230,6 +243,11 @@ def main() -> None:
     fresh = build()
     if a.check:
         old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+        lost = sorted(k for k in old if k not in fresh and not k.startswith("env."))
+        for k in lost:
+            print(f"MISSING in fresh build (database or summary unavailable?): {k}")
+        if lost:
+            raise SystemExit(1)
         diff = {k: (old.get(k), v) for k, v in fresh.items() if old.get(k) != v and not k.startswith("env.")}
         for k, (o, v) in sorted(diff.items()):
             print(f"MISMATCH {k}: paper={o} results={v}")

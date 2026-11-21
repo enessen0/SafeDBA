@@ -102,9 +102,10 @@ def fig_ablation(ab: pd.DataFrame) -> None:
         ax.set_xlim(-lim, lim)
     axes[0].set_yticks(range(len(cfgs)), [ABL_LABEL[c] for c in cfgs])
     axes[0].invert_yaxis()
-    axes[2].legend(loc="lower right", fontsize=7, handlelength=1)
+    hs, ls = axes[0].get_legend_handles_labels()
+    fig.legend(hs, ls, loc="lower left", ncol=len(models), fontsize=7, handlelength=1, bbox_to_anchor=(0.01, 0.0))
     fig.text(0.99, 0.01, "* Holm-adjusted exact McNemar p < 0.05 vs. full", ha="right", fontsize=6.5, color=INK2)
-    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(FIG / "fig_ablation.png")
     plt.close(fig)
 

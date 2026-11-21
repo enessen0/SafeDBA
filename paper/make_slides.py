@@ -356,7 +356,7 @@ def build() -> Path:
     footer(s, i)
     s.notes_slide.notes_text_frame.text = (
         "Her iki modelde de dört baseline'ın hepsine karşı fark Holm düzeltmeli McNemar ile anlamlı. Mutlak seviye "
-        "hâlâ %50'ler: problem çözülmüş değil, özellikle W3 ve zor görevler.")
+        f"hâlâ {n('main.qwen.full.EX')}% / {n('main.llama.full.EX')}%: problem çözülmüş değil, özellikle W3 ve zor görevler.")
 
     # 9 — safety chart
     s = new()

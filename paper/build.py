@@ -71,6 +71,7 @@ def assemble(draft: bool) -> tuple[str, list[str]]:
         return ", ".join(f"[{n}]" for n in nums)
 
     text = re.sub(r"\[(@[\w]+(?:;\s*@[\w]+)*)\]", cite, text)
+    text = text.replace("p = <0.001", "p < 0.001")
     reflist = "\n".join(f"[{i + 1}] {refs[k]}" for i, k in enumerate(order))
     text = text.replace("{{REFERENCES}}", reflist)
     return text, sorted(set(missing))
