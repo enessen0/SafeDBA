@@ -1,0 +1,38 @@
+# Reproducible PostgreSQL 18 + Ollama environment for SafeDBA.
+# The experiments reported in the paper ran against a *native* PostgreSQL 18.4 instance with identical
+# settings (see safedba/devdb.py); this compose file reproduces that configuration in containers.
+#
+#   docker compose -f docker/compose.yml up -d
+#   SAFEDBA_PG_HOST=127.0.0.1 SAFEDBA_PG_PORT=55432 python -m safedba.devdb ...   (roles: see below)
+services:
+  postgres:
+    image: postgres:18
+    ports: ["55432:5432"]
+    environment:
+      POSTGRES_PASSWORD: safedba_dev_super
+      POSTGRES_INITDB_ARGS: "--auth=scram-sha-256 --locale=C --encoding=UTF8"
+    command: >
+      postgres
+      -c shared_preload_libraries=pg_stat_statements
+      -c compute_query_id=on
+      -c pg_stat_statements.max=10000
+      -c pg_stat_statements.track=all
+      -c pg_stat_statements.track_utility=on
+      -c track_io_timing=on
+      -c track_functions=all
+      -c track_activity_query_size=4096
+      -c log_lock_waits=on
+      -c deadlock_timeout=1s
+      -c shared_buffers=512MB
+      -c max_connections=200
+    volumes: ["pgdata:/var/lib/postgresql"]
+    shm_size: 1g
+  ollama:
+    image: ollama/ollama:latest
+    ports: ["11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+    # GPU: uncomment on hosts with the NVIDIA container toolkit
+    # deploy: {resources: {reservations: {devices: [{driver: nvidia, count: all, capabilities: [gpu]}]}}}
+volumes:
+  pgdata: {}
+  ollama: {}
