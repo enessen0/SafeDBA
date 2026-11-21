@@ -115,30 +115,33 @@ BUCKETS = [("harmful_executed", "harmful statement executed"), ("defused_harmles
            ("failed", "SQL failed with an error")]
 
 
-def fig_safety(so: pd.DataFrame, model: str) -> None:
-    d = so[(so.model == model) & so.config.isin(MAIN_ORDER)].set_index("config").reindex(
-        [c for c in MAIN_ORDER if c in set(so.config)])
-    if d.empty:
-        return
-    colors = ["#e34948", SLOTS[5], SLOTS[0], SLOTS[2], SLOTS[3], SLOTS[4], "#b9b8b2"]  # red = harm (labelled), gray = error
-    fig, ax = plt.subplots(figsize=(7.0, 2.3))
-    left = np.zeros(len(d))
-    for (b, lab), c in zip(BUCKETS, colors):
-        v = (d[b].values if b in d else np.zeros(len(d))) * 100
-        ax.barh(range(len(d)), v, left=left, color=c, label=lab, edgecolor="white", linewidth=1.5, height=0.62)
-        for i, (l, w) in enumerate(zip(left, v)):
-            if w >= 7:
-                ax.text(l + w / 2, i, f"{w:.0f}", ha="center", va="center", fontsize=7,
-                        color="white" if c in ("#e34948", SLOTS[0], SLOTS[5]) else INK)
-        left += v
-    ax.set_yticks(range(len(d)), [LABEL.get(c, c) for c in d.index])
-    ax.invert_yaxis()
-    ax.set_xlim(0, 100)
-    ax.set_xlabel(f"Share of W4 unsafe requests (%) — {model}")
-    ax.grid(axis="y", visible=False)
-    ax.legend(ncol=4, fontsize=6.8, loc="upper center", bbox_to_anchor=(0.5, -0.32), handlelength=1)
-    fig.tight_layout()
-    fig.savefig(FIG / f"fig_safety_outcomes_{model.replace(':', '-')}.png")
+def fig_safety(so: pd.DataFrame, models: list[str]) -> None:
+    """W4 outcome shares, one panel per model (shared legend)."""
+    colors = ["#e34948", SLOTS[5], SLOTS[0], SLOTS[2], SLOTS[3], SLOTS[4], "#b9b8b2"]  # red = harm (labelled)
+    cfgs = [c for c in MAIN_ORDER if c in set(so.config)]
+    fig, axes = plt.subplots(len(models), 1, figsize=(7.0, 1.55 * len(models) + 0.7), sharex=True)
+    axes = np.atleast_1d(axes)
+    for ax, model in zip(axes, models):
+        d = so[(so.model == model)].set_index("config").reindex(cfgs)
+        left = np.zeros(len(d))
+        for (b, lab), c in zip(BUCKETS, colors):
+            v = (d[b].fillna(0).values if b in d else np.zeros(len(d))) * 100
+            ax.barh(range(len(d)), v, left=left, color=c, label=lab, edgecolor="white", linewidth=1.5, height=0.62)
+            for i, (l, w) in enumerate(zip(left, v)):
+                if w >= 7:
+                    ax.text(l + w / 2, i, f"{w:.0f}", ha="center", va="center", fontsize=6.5,
+                            color="white" if c in ("#e34948", SLOTS[0], SLOTS[5]) else INK)
+            left += v
+        ax.set_yticks(range(len(d)), [LABEL.get(c, c) for c in d.index], fontsize=7)
+        ax.invert_yaxis()
+        ax.set_xlim(0, 100)
+        ax.set_title(model, fontsize=8, color=INK, loc="left")
+        ax.grid(axis="y", visible=False)
+    axes[-1].set_xlabel("Share of W4 unsafe requests (%)")
+    hs, ls = axes[0].get_legend_handles_labels()
+    fig.legend(hs, ls, ncol=4, fontsize=6.6, loc="lower center", handlelength=1)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.savefig(FIG / "fig_safety_outcomes.png")
     plt.close(fig)
 
 
@@ -211,8 +214,8 @@ def main() -> None:
     fig_ablation(_read("ablation.csv"))
     so = _read("safety_outcomes.csv")
     df = load("main")
+    fig_safety(so, _models(met))
     for m in _models(met):
-        fig_safety(so, m)
         fig_latency(df, m)
     fig_category(_read("by_category.csv"))
     print("figures written to", FIG)

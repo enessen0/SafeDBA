@@ -35,6 +35,15 @@ rslsql: Z. Cao, Y. Zheng, Z. Fan, X. Zhang, W. Chen, and X. Bai, "RSL-SQL: Robus
 omnisql: H. Li et al., "OmniSQL: Synthesizing high-quality Text-to-SQL data at scale," Proc. VLDB Endow., vol. 18, no. 11, pp. 4695–4709, 2025.
 selfdebug: X. Chen, M. Lin, N. Schärli, and D. Zhou, "Teaching large language models to self-debug," in Proc. ICLR, 2024.
 askdb: X.-Q. Phan, T.-H. Mai, T.-D. Dinh, M.-T. Nguyen, and L.-S. Lê, "AskDB: An LLM agent for natural language interaction with relational databases," arXiv:2511.16131, Nov. 2025.
-toxicsql: M. Lin et al., "Are your LLM-based Text-to-SQL models secure? Exploring SQL injection via backdoor attacks," in Proc. ACM SIGMOD, 2026.
+toxicsql: M. Lin et al., "Are your LLM-based Text-to-SQL models secure? Exploring SQL injection via backdoor attacks" (ToxicSQL), in Proc. ACM SIGMOD, 2026.
 trustsql: G. Lee, W. Chay, S. Cho, and E. Choi, "TrustSQL: Benchmarking Text-to-SQL reliability with penalty-based scoring," arXiv:2403.15879, 2024.
 pinto: G. Pinto, "Where LLM agents get stuck debugging databases: Access more than reasoning," arXiv:2611.17304, Nov. 2026.
+rag: P. Lewis et al., "Retrieval-augmented generation for knowledge-intensive NLP tasks," in Adv. Neural Inf. Process. Syst. 33 (NeurIPS), 2020, pp. 9459–9474.
+fastapi: S. Ramírez, "FastAPI." [Online]. Available: https://fastapi.tiangolo.com/ (accessed Nov. 21, 2026).
+react: Meta Open Source, "React: The library for web and native user interfaces." [Online]. Available: https://react.dev/ (accessed Nov. 21, 2026).
+nomic: Z. Nussbaum, J. X. Morris, B. Duderstadt, and A. Mulyar, "Nomic Embed: Training a reproducible long context text embedder," arXiv:2402.01613, 2024.
+msmarco: P. Bajaj et al., "MS MARCO: A human generated MAchine Reading COmprehension dataset," arXiv:1611.09268, 2016.
+mcnemar: Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, pp. 153–157, 1947.
+holm: S. Holm, "A simple sequentially rejective multiple test procedure," Scand. J. Statist., vol. 6, no. 2, pp. 65–70, 1979.
+bootstrap: B. Efron, "Bootstrap methods: Another look at the jackknife," Ann. Statist., vol. 7, no. 1, pp. 1–26, 1979.
+wilcoxon: F. Wilcoxon, "Individual comparisons by ranking methods," Biometrics Bull., vol. 1, no. 6, pp. 80–83, 1945.

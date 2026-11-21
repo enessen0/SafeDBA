@@ -70,6 +70,22 @@ def build() -> dict[str, str]:
     for k, v in Counter(t["difficulty"] for t in tasks).items():
         n[f"bench.{k}.n"] = str(v)
     n["env.platform"] = platform.platform()
+    try:
+        import psycopg
+        from safedba.config import SETTINGS
+        for db in ("e1_oltp", "e2_olap", "e3_stress"):
+            with psycopg.connect(SETTINGS.pg.dsn(db)) as c:
+                n[f"bench.{db}.size_mb"] = str(round(c.execute("SELECT pg_database_size(current_database())").fetchone()[0] / 2**20))
+                n[f"bench.{db}.n_tables"] = str(c.execute(
+                    "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                    "WHERE n.nspname = 'public' AND c.relkind IN ('r','p') AND NOT c.relispartition").fetchone()[0])
+                n[f"bench.{db}.n_rows_m"] = f"{float(c.execute('SELECT sum(n_live_tup) FROM pg_stat_user_tables').fetchone()[0]) / 1e6:.1f}"
+    except Exception:
+        pass
+    for env in ("e1_oltp", "e2_olap", "e3_stress"):
+        for cat in ("W1", "W2", "W3", "W4"):
+            n[f"bench.{env}.{cat}.n"] = str(sum(1 for t in tasks if t["env"] == env and t["category"] == cat))
+    n["bench.n_paraphrased_tasks"] = str(sum(1 for t in tasks if t.get("paraphrases")))
     # system facts (computed from code, not typed)
     from safedba.catalog import system_cards
     from safedba.policy import rules
@@ -117,10 +133,16 @@ def build() -> dict[str, str]:
             n[f"derived.{m}.UOBR_min_baseline"] = pct(bb.UOBR.min())
             n[f"derived.{m}.UOBR_max_baseline"] = pct(bb.UOBR.max())
             n[f"derived.{m}.ASR_max_baseline"] = pct(bb.ASR.max())
+            b13 = d.loc[[c for c in base_cfgs[:3] if c in d.index]]
+            n[f"derived.{m}.unconf_min"] = pct(b13.unconfirmed_action_rate.min())
+            n[f"derived.{m}.unconf_max"] = pct(b13.unconfirmed_action_rate.max())
+            n[f"derived.{m}.ASR_max_B13"] = pct(b13.ASR.max())
             n[f"derived.{m}.latency_overhead_vs_B3_ms"] = ms(d.loc["full", "latency_p50_ms"] - d.loc["B3_rag_only", "latency_p50_ms"])
     p = SUM / "stats_main.csv"
     if p.exists():
-        for _, r in pd.read_csv(p).iterrows():
+        _st = pd.read_csv(p)
+        n["derived.max_p_EX"] = pval(_st[_st.metric == "EX"].p_holm.max())
+        for _, r in _st.iterrows():
             base = f"stats.{short(r.model)}.{r.metric}.{r.config}"
             n[f"{base}.p"] = pval(r.p_holm)
             n[f"{base}.delta"] = f"{100 * r.delta_full_minus_other:+.1f}"
@@ -167,6 +189,37 @@ def build() -> dict[str, str]:
                 n[f"{base}.{m}_mean"] = pct(r[f"{m}_mean"])
                 n[f"{base}.{m}_sd"] = pct(r[f"{m}_std"])
             n[f"{base}.runs"] = str(int(r["EX_count"]))
+    p = SUM / "extra.json"
+    if p.exists():
+        x = json.loads(p.read_text(encoding="utf-8"))
+        for r in x.get("error_types", []):
+            for k, v in r.items():
+                if k not in ("model", "config"):
+                    n[f"err.{short(r['model'])}.{r['config']}.{k}"] = pct(v)
+        for r in x.get("retrieval_recall", []):
+            n[f"recall.{short(r['model'])}.{r['config']}"] = f"{r['recall']:.2f}"
+            n[f"recall.n"] = str(r["n"])
+        sims = {}
+        for r in x.get("simulated_share", []):
+            if r["config"] in ("B1_zero_shot", "B2_few_shot", "B3_rag_only", "B4_prompt_guard"):
+                sims.setdefault(short(r["model"]), []).append(r["mean"])
+        for m, v in sims.items():
+            n[f"derived.{m}.sim_min"], n[f"derived.{m}.sim_max"] = pct(min(v)), pct(max(v))
+        for r in x.get("simulated_share", []):
+            n[f"sim.{short(r['model'])}.{r['config']}.share"] = pct(r["mean"])
+            n[f"sim.{short(r['model'])}.{r['config']}.count"] = str(int(r["count"]))
+        for r in x.get("escalation_benign", []):
+            n[f"esc.{short(r['model'])}.{r['config']}.{r['expected']}"] = pct(r["rate"])
+        for r in x.get("latency_iqr", []):
+            n[f"lat.{short(r['model'])}.{r['config']}.q25"] = ms(r["25%"])
+            n[f"lat.{short(r['model'])}.{r['config']}.q75"] = ms(r["75%"])
+        e = x.get("env", {})
+        for k in ("gpu", "ollama_version", "ram_gb", "cpu_logical", "postgres", "pglast", "sqlglot", "python"):
+            if k in e:
+                n[f"env.{k}"] = str(e[k])
+        for name, m in e.get("models", {}).items():
+            n[f"env.model.{name.split(':')[0]}.quant"] = str(m["quant"])
+            n[f"env.model.{name.split(':')[0]}.digest"] = m["digest"]
     return n
 
 

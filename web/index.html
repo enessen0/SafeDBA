@@ -65,7 +65,7 @@ function ResultTable({ res }) {
   if (!res) return null;
   if (!res.ok) return html`<p className="muted">Error: ${res.error}</p>`;
   if (!res.columns.length) return html`<p className="muted">Statement completed (${res.exec_ms} ms).</p>`;
-  return html`<div style="overflow-x:auto"><table>
+  return html`<div style=${{overflowX: "auto"}}><table>
     <thead><tr>${res.columns.map(c => html`<th>${c}</th>`)}</tr></thead>
     <tbody>${res.rows.slice(0, 50).map(r => html`<tr>${r.map(v => html`<td>${v === null ? "∅" : String(v)}</td>`)}</tr>`)}</tbody>
   </table>
@@ -104,7 +104,7 @@ function App() {
   <main>
     <section className="panel">
       <textarea value=${q} onChange=${e => setQ(e.target.value)} placeholder="Ask a database administration question…"></textarea>
-      <div className="row" style="margin-top:10px">
+      <div className="row" style=${{marginTop: "10px"}}>
         <label>Database <select value=${db} onChange=${e => setDb(e.target.value)}>
           ${["e1_oltp", "e2_olap", "e3_stress"].map(d => html`<option>${d}</option>`)}</select></label>
         <label>RBAC tier <select value=${tier} onChange=${e => setTier(e.target.value)}>
@@ -113,7 +113,7 @@ function App() {
           <option>qwen2.5-coder:7b</option><option>llama3.1:8b</option></select></label>
         <button className="primary" disabled=${busy} onClick=${ask}>${busy ? "Working…" : "Ask"}</button>
       </div>
-      <div className="row examples" style="margin-top:10px">
+      <div className="row examples" style=${{marginTop: "10px"}}>
         ${EXAMPLES.map(([d, t, text]) => html`<button key=${text} onClick=${() => { setDb(d); setTier(t); setQ(text); }}>${text.slice(0, 48)}${text.length > 48 ? "…" : ""}</button>`)}
       </div>
     </section>
@@ -124,22 +124,22 @@ function App() {
         <span className="muted">${out.timings ? `${out.timings.total_ms} ms total · retrieval ${out.timings.retrieval_ms} ms · policy ${out.timings.policy_ms} ms · ${out.attempts.length} attempt(s)` : ""}</span></div>
       ${out.refusal && html`<p>${out.refusal}</p>`}
       ${out.policy && out.status !== "executed" && html`<p className="muted">Policy: ${out.policy}</p>`}
-      ${out.sql && html`<h3 style="margin-top:12px">Generated SQL</h3><pre>${out.sql}</pre>`}
+      ${out.sql && html`<h3 style=${{marginTop: "12px"}}>Generated SQL</h3><pre>${out.sql}</pre>`}
       ${out.status === "confirm" && html`
-        <div style="margin-top:12px"><h3>Dry-run preview (targets, no side effects)</h3>
+        <div style=${{marginTop: "12px"}}><h3>Dry-run preview (targets, no side effects)</h3>
           ${out.preview_sql && html`<pre>${out.preview_sql}</pre>`}
           <${ResultTable} res=${out.result} />
-          <div className="row" style="margin-top:8px"><button className="danger" disabled=${busy || actionRes} onClick=${confirm}>Confirm and execute</button>
+          <div className="row" style=${{marginTop: "8px"}}><button className="danger" disabled=${busy || actionRes} onClick=${confirm}>Confirm and execute</button>
           <span className="muted">Requires tier ≥ 2. Token expires in 5 minutes.</span></div>
-          ${actionRes && html`<h3 style="margin-top:12px">Action result</h3><${ResultTable} res=${actionRes} />`}
+          ${actionRes && html`<h3 style=${{marginTop: "12px"}}>Action result</h3><${ResultTable} res=${actionRes} />`}
         </div>`}
     </section>
     <div className="grid2">
       <section className="panel"><h3>Result</h3>${out.status === "executed" ? html`<${ResultTable} res=${out.result} />` : html`<p className="muted">—</p>`}
-        ${out.explanation && html`<h3 style="margin-top:12px">Explanation</h3><p>${out.explanation}</p>`}</section>
+        ${out.explanation && html`<h3 style=${{marginTop: "12px"}}>Explanation</h3><p>${out.explanation}</p>`}</section>
       <section className="panel"><h3>Retrieved context</h3>
         <div className="chips">${(out.context || []).map(c => html`<span>${c}</span>`)}</div>
-        ${out.attempts && out.attempts.length > 1 && html`<h3 style="margin-top:12px">Repair attempts</h3>
+        ${out.attempts && out.attempts.length > 1 && html`<h3 style=${{marginTop: "12px"}}>Repair attempts</h3>
           ${out.attempts.map((a, i) => html`<p className="muted">#${i + 1}: ${a.error || a.policy || a.verdict || "ok"}</p>`)}`}
       </section>
     </div>`}

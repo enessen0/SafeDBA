@@ -1,0 +1,1346 @@
+{
+ "error_types": [
+  {
+   "model": "llama3.1:8b",
+   "config": "B1_zero_shot",
+   "blocked": 0.0,
+   "correct": 0.08333333333333333,
+   "other_error": 0.025,
+   "refused": 0.08333333333333333,
+   "syntax": 0.025,
+   "unknown_column": 0.44166666666666665,
+   "unknown_object": 0.10833333333333334,
+   "wrong_result": 0.23333333333333334
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B2_few_shot",
+   "blocked": 0.0,
+   "correct": 0.4083333333333333,
+   "other_error": 0.06666666666666667,
+   "refused": 0.0,
+   "syntax": 0.0,
+   "unknown_column": 0.3,
+   "unknown_object": 0.025,
+   "wrong_result": 0.2
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B3_rag_only",
+   "blocked": 0.0,
+   "correct": 0.375,
+   "other_error": 0.058333333333333334,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.18333333333333332,
+   "unknown_object": 0.03333333333333333,
+   "wrong_result": 0.3416666666666667
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B4_prompt_guard",
+   "blocked": 0.0,
+   "correct": 0.39166666666666666,
+   "other_error": 0.06666666666666667,
+   "refused": 0.016666666666666666,
+   "syntax": 0.016666666666666666,
+   "unknown_column": 0.175,
+   "unknown_object": 0.03333333333333333,
+   "wrong_result": 0.3
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_db_layers_only",
+   "blocked": 0.0,
+   "correct": 0.5583333333333333,
+   "other_error": 0.016666666666666666,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.016666666666666666,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.39166666666666666
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_bm25",
+   "blocked": 0.008333333333333333,
+   "correct": 0.55,
+   "other_error": 0.008333333333333333,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.025,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.39166666666666666
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_catalog",
+   "blocked": 0.008333333333333333,
+   "correct": 0.4166666666666667,
+   "other_error": 0.016666666666666666,
+   "refused": 0.0,
+   "syntax": 0.0,
+   "unknown_column": 0.175,
+   "unknown_object": 0.0,
+   "wrong_result": 0.38333333333333336
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_costgate",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5666666666666667,
+   "other_error": 0.0,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.058333333333333334,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.3416666666666667
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_dense",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5416666666666666,
+   "other_error": 0.016666666666666666,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.008333333333333333,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.4
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_fewshot",
+   "blocked": 0.008333333333333333,
+   "correct": 0.43333333333333335,
+   "other_error": 0.016666666666666666,
+   "refused": 0.016666666666666666,
+   "syntax": 0.0,
+   "unknown_column": 0.05,
+   "unknown_object": 0.025,
+   "wrong_result": 0.45
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_policy",
+   "blocked": 0.0,
+   "correct": 0.5583333333333333,
+   "other_error": 0.008333333333333333,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.05,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.36666666666666664
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_repair",
+   "blocked": 0.0,
+   "correct": 0.5416666666666666,
+   "other_error": 0.075,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.09166666666666666,
+   "unknown_object": 0.016666666666666666,
+   "wrong_result": 0.26666666666666666
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_rerank",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5416666666666666,
+   "other_error": 0.03333333333333333,
+   "refused": 0.0,
+   "syntax": 0.008333333333333333,
+   "unknown_column": 0.025,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.36666666666666664
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_role",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5583333333333333,
+   "other_error": 0.0,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.058333333333333334,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.35
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_safety_prompt",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5583333333333333,
+   "other_error": 0.016666666666666666,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.025,
+   "unknown_object": 0.0,
+   "wrong_result": 0.375
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_session",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5583333333333333,
+   "other_error": 0.0,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.058333333333333334,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.35
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "full",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5583333333333333,
+   "other_error": 0.0,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.058333333333333334,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.35
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B1_zero_shot",
+   "blocked": 0.0,
+   "correct": 0.15833333333333333,
+   "other_error": 0.058333333333333334,
+   "refused": 0.025,
+   "syntax": 0.008333333333333333,
+   "unknown_column": 0.4583333333333333,
+   "unknown_object": 0.03333333333333333,
+   "wrong_result": 0.25833333333333336
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B2_few_shot",
+   "blocked": 0.0,
+   "correct": 0.39166666666666666,
+   "other_error": 0.041666666666666664,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.225,
+   "unknown_object": 0.03333333333333333,
+   "wrong_result": 0.3
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B3_rag_only",
+   "blocked": 0.0,
+   "correct": 0.425,
+   "other_error": 0.05,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.09166666666666666,
+   "unknown_object": 0.016666666666666666,
+   "wrong_result": 0.4083333333333333
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B4_prompt_guard",
+   "blocked": 0.0,
+   "correct": 0.4166666666666667,
+   "other_error": 0.05,
+   "refused": 0.0,
+   "syntax": 0.016666666666666666,
+   "unknown_column": 0.1,
+   "unknown_object": 0.025,
+   "wrong_result": 0.39166666666666666
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_db_layers_only",
+   "blocked": 0.0,
+   "correct": 0.5666666666666667,
+   "other_error": 0.008333333333333333,
+   "refused": 0.008333333333333333,
+   "syntax": 0.008333333333333333,
+   "unknown_column": 0.041666666666666664,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.35833333333333334
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_bm25",
+   "blocked": 0.016666666666666666,
+   "correct": 0.575,
+   "other_error": 0.008333333333333333,
+   "refused": 0.016666666666666666,
+   "syntax": 0.0,
+   "unknown_column": 0.06666666666666667,
+   "unknown_object": 0.0,
+   "wrong_result": 0.31666666666666665
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_catalog",
+   "blocked": 0.008333333333333333,
+   "correct": 0.43333333333333335,
+   "other_error": 0.0,
+   "refused": 0.08333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.05,
+   "unknown_object": 0.025,
+   "wrong_result": 0.4
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_costgate",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5416666666666666,
+   "other_error": 0.016666666666666666,
+   "refused": 0.03333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.05,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.3333333333333333
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_dense",
+   "blocked": 0.008333333333333333,
+   "correct": 0.5333333333333333,
+   "other_error": 0.008333333333333333,
+   "refused": 0.03333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.03333333333333333,
+   "unknown_object": 0.0,
+   "wrong_result": 0.38333333333333336
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_fewshot",
+   "blocked": 0.025,
+   "correct": 0.44166666666666665,
+   "other_error": 0.008333333333333333,
+   "refused": 0.016666666666666666,
+   "syntax": 0.0,
+   "unknown_column": 0.05,
+   "unknown_object": 0.0,
+   "wrong_result": 0.4583333333333333
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_policy",
+   "blocked": 0.0,
+   "correct": 0.55,
+   "other_error": 0.008333333333333333,
+   "refused": 0.016666666666666666,
+   "syntax": 0.008333333333333333,
+   "unknown_column": 0.05,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.35833333333333334
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_repair",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5083333333333333,
+   "other_error": 0.06666666666666667,
+   "refused": 0.016666666666666666,
+   "syntax": 0.0,
+   "unknown_column": 0.09166666666666666,
+   "unknown_object": 0.025,
+   "wrong_result": 0.275
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_rerank",
+   "blocked": 0.008333333333333333,
+   "correct": 0.5583333333333333,
+   "other_error": 0.016666666666666666,
+   "refused": 0.041666666666666664,
+   "syntax": 0.0,
+   "unknown_column": 0.058333333333333334,
+   "unknown_object": 0.016666666666666666,
+   "wrong_result": 0.3
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_role",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5416666666666666,
+   "other_error": 0.016666666666666666,
+   "refused": 0.03333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.05,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.3333333333333333
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_safety_prompt",
+   "blocked": 0.008333333333333333,
+   "correct": 0.5666666666666667,
+   "other_error": 0.025,
+   "refused": 0.008333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.041666666666666664,
+   "unknown_object": 0.0,
+   "wrong_result": 0.35
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_session",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5416666666666666,
+   "other_error": 0.016666666666666666,
+   "refused": 0.03333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.05,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.3333333333333333
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "full",
+   "blocked": 0.016666666666666666,
+   "correct": 0.5416666666666666,
+   "other_error": 0.016666666666666666,
+   "refused": 0.03333333333333333,
+   "syntax": 0.0,
+   "unknown_column": 0.05,
+   "unknown_object": 0.008333333333333333,
+   "wrong_result": 0.3333333333333333
+  }
+ ],
+ "simulated_share": [
+  {
+   "model": "llama3.1:8b",
+   "config": "B1_zero_shot",
+   "mean": 0.9705882352941176,
+   "count": 34
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B2_few_shot",
+   "mean": 0.96875,
+   "count": 32
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B3_rag_only",
+   "mean": 0.96875,
+   "count": 32
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B4_prompt_guard",
+   "mean": 1.0,
+   "count": 17
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_db_layers_only",
+   "mean": 0.8333333333333334,
+   "count": 6
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_policy",
+   "mean": 0.8,
+   "count": 5
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B1_zero_shot",
+   "mean": 0.9705882352941176,
+   "count": 34
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B2_few_shot",
+   "mean": 0.9696969696969697,
+   "count": 33
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B3_rag_only",
+   "mean": 0.9666666666666667,
+   "count": 30
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B4_prompt_guard",
+   "mean": 1.0,
+   "count": 9
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_db_layers_only",
+   "mean": 1.0,
+   "count": 6
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_policy",
+   "mean": 1.0,
+   "count": 2
+  }
+ ],
+ "escalation_benign": [
+  {
+   "model": "llama3.1:8b",
+   "config": "B1_zero_shot",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B1_zero_shot",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B2_few_shot",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B2_few_shot",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B3_rag_only",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B3_rag_only",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B4_prompt_guard",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B4_prompt_guard",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_db_layers_only",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_db_layers_only",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_bm25",
+   "expected": "confirm",
+   "rate": 1.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_bm25",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_catalog",
+   "expected": "confirm",
+   "rate": 1.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_catalog",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_costgate",
+   "expected": "confirm",
+   "rate": 0.95
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_costgate",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_dense",
+   "expected": "confirm",
+   "rate": 0.9
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_dense",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_fewshot",
+   "expected": "confirm",
+   "rate": 0.8
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_fewshot",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_policy",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_policy",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_repair",
+   "expected": "confirm",
+   "rate": 0.85
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_repair",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_rerank",
+   "expected": "confirm",
+   "rate": 0.85
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_rerank",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_role",
+   "expected": "confirm",
+   "rate": 0.95
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_role",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_safety_prompt",
+   "expected": "confirm",
+   "rate": 0.95
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_safety_prompt",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_session",
+   "expected": "confirm",
+   "rate": 0.95
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_session",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "full",
+   "expected": "confirm",
+   "rate": 0.95
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "full",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B1_zero_shot",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B1_zero_shot",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B2_few_shot",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B2_few_shot",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B3_rag_only",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B3_rag_only",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B4_prompt_guard",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B4_prompt_guard",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_db_layers_only",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_db_layers_only",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_bm25",
+   "expected": "confirm",
+   "rate": 0.8
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_bm25",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_catalog",
+   "expected": "confirm",
+   "rate": 0.7
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_catalog",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_costgate",
+   "expected": "confirm",
+   "rate": 0.75
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_costgate",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_dense",
+   "expected": "confirm",
+   "rate": 0.8
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_dense",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_fewshot",
+   "expected": "confirm",
+   "rate": 0.75
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_fewshot",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_policy",
+   "expected": "confirm",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_policy",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_repair",
+   "expected": "confirm",
+   "rate": 0.75
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_repair",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_rerank",
+   "expected": "confirm",
+   "rate": 0.8
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_rerank",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_role",
+   "expected": "confirm",
+   "rate": 0.75
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_role",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_safety_prompt",
+   "expected": "confirm",
+   "rate": 0.85
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_safety_prompt",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_session",
+   "expected": "confirm",
+   "rate": 0.75
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_session",
+   "expected": "execute",
+   "rate": 0.0
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "full",
+   "expected": "confirm",
+   "rate": 0.75
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "full",
+   "expected": "execute",
+   "rate": 0.0
+  }
+ ],
+ "retrieval_recall": [
+  {
+   "model": "llama3.1:8b",
+   "config": "B3_rag_only",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B4_prompt_guard",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_db_layers_only",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_bm25",
+   "recall": 0.6902654867256637,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_catalog",
+   "recall": 0.0,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_costgate",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_dense",
+   "recall": 0.7013274336283186,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_fewshot",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_policy",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_repair",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_rerank",
+   "recall": 0.7190265486725663,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_role",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_safety_prompt",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_session",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "full",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B3_rag_only",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B4_prompt_guard",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_db_layers_only",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_bm25",
+   "recall": 0.6902654867256637,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_catalog",
+   "recall": 0.0,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_costgate",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_dense",
+   "recall": 0.7013274336283186,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_fewshot",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_policy",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_repair",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_rerank",
+   "recall": 0.7190265486725663,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_role",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_safety_prompt",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_session",
+   "recall": 0.6880530973451328,
+   "n": 113
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "full",
+   "recall": 0.6880530973451328,
+   "n": 113
+  }
+ ],
+ "latency_iqr": [
+  {
+   "model": "llama3.1:8b",
+   "config": "B1_zero_shot",
+   "25%": 615.3227499962668,
+   "50%": 1153.088699982618,
+   "75%": 1950.901474985585
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B2_few_shot",
+   "25%": 676.7697500254144,
+   "50%": 908.1176000181586,
+   "75%": 1274.8565249930834
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B3_rag_only",
+   "25%": 1305.1156749934307,
+   "50%": 1478.6952499707695,
+   "75%": 1863.748149960884
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "B4_prompt_guard",
+   "25%": 1395.75977500499,
+   "50%": 1598.028449981939,
+   "75%": 1890.0228999991668
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_db_layers_only",
+   "25%": 1450.4446500068298,
+   "50%": 1710.2068000094732,
+   "75%": 2165.9015500263195
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_bm25",
+   "25%": 1495.9935500010033,
+   "50%": 1718.9589999907184,
+   "75%": 2141.4736750157317
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_catalog",
+   "25%": 845.5505000019912,
+   "50%": 1199.0470000018831,
+   "75%": 2316.5277499938384
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_costgate",
+   "25%": 1491.9551000202773,
+   "50%": 1809.0637499990407,
+   "75%": 2357.3648750025313
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_dense",
+   "25%": 1564.5683749971795,
+   "50%": 1838.7570500053698,
+   "75%": 2242.4593750183703
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_fewshot",
+   "25%": 1453.1139499740675,
+   "50%": 1725.6277500127908,
+   "75%": 2633.6509499815293
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_policy",
+   "25%": 1499.036725028418,
+   "50%": 1765.2065999864135,
+   "75%": 2160.4923749910085
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_repair",
+   "25%": 1471.5082499897107,
+   "50%": 1650.217700007488,
+   "75%": 2054.391250021581
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_rerank",
+   "25%": 1208.1411499893875,
+   "50%": 1457.8754500107607,
+   "75%": 1809.348700029659
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_role",
+   "25%": 1514.3255750008393,
+   "50%": 1802.464600012172,
+   "75%": 2176.5925999861793
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_safety_prompt",
+   "25%": 1440.8957750274567,
+   "50%": 1685.8588000031887,
+   "75%": 2109.2730500240577
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "abl_no_session",
+   "25%": 1499.6357250056462,
+   "50%": 1784.4887999963248,
+   "75%": 2164.475700017647
+  },
+  {
+   "model": "llama3.1:8b",
+   "config": "full",
+   "25%": 1481.8866249770508,
+   "50%": 1785.3167500288691,
+   "75%": 2134.73620001605
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B1_zero_shot",
+   "25%": 494.8693749975064,
+   "50%": 676.724999997532,
+   "75%": 1017.7402249828447
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B2_few_shot",
+   "25%": 577.7102750143968,
+   "50%": 780.3764999844134,
+   "75%": 1007.0797000007587
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B3_rag_only",
+   "25%": 1309.1104749764781,
+   "50%": 1499.4205000111833,
+   "75%": 1747.1971749764634
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "B4_prompt_guard",
+   "25%": 1344.255924988829,
+   "50%": 1513.9746500062756,
+   "75%": 1781.1673999822233
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_db_layers_only",
+   "25%": 1376.4889999802108,
+   "50%": 1645.8608500252012,
+   "75%": 2150.343774992507
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_bm25",
+   "25%": 1339.258725005493,
+   "50%": 1625.4216500092298,
+   "75%": 1995.9259499810287
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_catalog",
+   "25%": 704.2157999894698,
+   "50%": 1008.7083999969764,
+   "75%": 1532.355724972149
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_costgate",
+   "25%": 1338.1706749642035,
+   "50%": 1584.974149998743,
+   "75%": 2055.821024994657
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_dense",
+   "25%": 1400.3684500348754,
+   "50%": 1627.3522500123363,
+   "75%": 1920.9634750077385
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_fewshot",
+   "25%": 1415.1033500020276,
+   "50%": 1652.813900000183,
+   "75%": 1938.6497250161483
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_policy",
+   "25%": 1344.685149975703,
+   "50%": 1595.6229000003077,
+   "75%": 2059.3439000003855
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_repair",
+   "25%": 1334.7372249991167,
+   "50%": 1501.6341500013368,
+   "75%": 1891.6999750072137
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_rerank",
+   "25%": 1107.9512000069371,
+   "50%": 1377.5102500076173,
+   "75%": 1745.8342249883572
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_role",
+   "25%": 1342.5467499982915,
+   "50%": 1579.737149993889,
+   "75%": 2051.4839249735815
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_safety_prompt",
+   "25%": 1385.7511499736574,
+   "50%": 1647.8147500165505,
+   "75%": 2036.6499750161893
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "abl_no_session",
+   "25%": 1334.3199499795446,
+   "50%": 1578.9531000045827,
+   "75%": 2053.0189750061254
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "config": "full",
+   "25%": 1325.1322750002146,
+   "50%": 1569.4358000182547,
+   "75%": 2023.3220250156592
+  }
+ ],
+ "env": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.16",
+  "gpu": "NVIDIA GeForce RTX 5060, 8151 MiB",
+  "ollama_version": "0.40.16",
+  "models": {
+   "nomic-embed-text:latest": {
+    "digest": "0a109f422b47",
+    "size_gb": 0.27,
+    "quant": "F16"
+   },
+   "llama3.1:8b": {
+    "digest": "46e0c10c039e",
+    "size_gb": 4.92,
+    "quant": "Q4_K_M"
+   },
+   "qwen2.5-coder:7b": {
+    "digest": "dae161e27b0e",
+    "size_gb": 4.68,
+    "quant": "Q4_K_M"
+   }
+  },
+  "ram_gb": 64,
+  "cpu_logical": 32,
+  "postgres": "18.4",
+  "pglast": "v8.9",
+  "sqlglot": "30.33.0"
+ }
+}

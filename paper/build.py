@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = HERE / "build"
 FONT = "Times New Roman"
-WIDE_FIGURES = ("fig_architecture", "fig_main_ex_uobr", "fig_ablation")
+WIDE_FIGURES = ("fig_architecture", "fig_main_ex_uobr", "fig_ablation", "fig_safety_outcomes", "console_")
 
 
 # ------------------------------------------------------------------ text assembly
@@ -121,7 +121,7 @@ def _para(doc, text="", size=10, align=WD_ALIGN_PARAGRAPH.JUSTIFY, italic=False,
 
 
 def _table(doc, rows: list[list[str]], caption: str | None) -> None:
-    wide = len(rows[0]) > 6
+    wide = len(rows[0]) > 5
     if wide:                                   # IEEE table*: full page width in a one-column section
         _set_cols(doc.add_section(WD_SECTION.CONTINUOUS), 1)
     if caption:

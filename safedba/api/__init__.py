@@ -62,7 +62,17 @@ def _result_payload(res) -> dict | None:
 
 
 def _j(v):
-    return v if isinstance(v, (int, float, str, bool)) or v is None else str(v)
+    if isinstance(v, float):
+        return round(v, 2)
+    if isinstance(v, (int, str, bool)) or v is None:
+        return v
+    try:
+        import decimal
+        if isinstance(v, decimal.Decimal):
+            return round(float(v), 2)
+    except Exception:
+        pass
+    return str(v)
 
 
 @app.get("/api/health")
@@ -80,6 +90,9 @@ def ask(req: AskRequest):
         _pending[token] = {"sql": trace.final_sql, "db": req.database, "tier": req.tier, "ts": time.time()}
     if req.explain and trace.status == "executed":
         s.explain(trace)
+        if trace.explanation:   # plain text for the console (no markdown rendering)
+            import re
+            trace.explanation = re.sub(r"```(?:sql)?|\*\*|`", "", trace.explanation).strip()
     return {
         "status": trace.status, "sql": trace.final_sql, "preview_sql": trace.preview_sql,
         "context": trace.context_ids, "explanation": trace.explanation,
