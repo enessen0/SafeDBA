@@ -195,8 +195,8 @@ def build() -> Path:
 
     # 1 — title
     s = new(dark=True)
-    text(s, M, Inches(1.6), Inches(11.5), Inches(1.0), "SafeDBA", size=60, font=HEAD, bold=True, color=PAPER)
-    text(s, M, Inches(2.7), Inches(11.5), Inches(1.2),
+    text(s, M, Inches(1.6), Inches(9.8), Inches(1.0), "SafeDBA", size=60, font=HEAD, bold=True, color=PAPER)
+    text(s, M, Inches(2.7), Inches(9.8), Inches(1.2),
          "A schema-aware, policy-validated natural-language database administration assistant for PostgreSQL 18",
          size=24, color=MIST)
     text(s, M, Inches(4.5), Inches(11.5), Inches(0.5), "Erk Kerem Narin · Erdem Denizer · Enes Şen", size=18,
@@ -239,9 +239,9 @@ def build() -> Path:
     s = new()
     title(s, "Research questions and contributions")
     rqs = [("RQ1", "Accuracy", "How accurately do small open-weight LLMs generate PostgreSQL administration queries, and how much do grounding and repair help?"),
-           ("RQ2", "Grounding", "Which retrieval components — catalog documentation, lexical/dense retrieval, reranking — matter?"),
+           ("RQ2", "Grounding", "Which grounding components — catalog documentation, demonstrations, lexical/dense retrieval, reranking — matter?"),
            ("RQ3", "Safety", "Can a deterministic policy stop unsafe operations that prompt guards and database guards let through, without blocking legitimate requests?"),
-           ("RQ4", "Trade-offs", "What latency and false-blocking cost does the safety architecture impose?")]
+           ("RQ4", "Trade-offs", "What latency, false-blocking and escalation costs does the safety architecture impose?")]
     for k, (rq, head, body) in enumerate(rqs):
         y = Inches(1.6) + k * Inches(1.2)
         badge(s, M, y, rq, fill=TEAL, d=Inches(0.75), size=14)
@@ -260,7 +260,7 @@ def build() -> Path:
 
     # 4 — architecture
     s = new()
-    title(s, "Architecture: the LLM proposes, deterministic components decide")
+    title(s, "Architecture: the LLM proposes, rules decide")
     s.shapes.add_picture(str(FIG / "fig_architecture.png"), M, Inches(1.5), width=W - 2 * M)
     text(s, M, Inches(6.2), W - 2 * M, Inches(0.6),
          "Safety violations are never fed back to the model, so the repair loop cannot be used to search for a bypass.",
@@ -272,16 +272,16 @@ def build() -> Path:
 
     # 5 — defence layers
     s = new()
-    title(s, "Five independently evaluated defence layers")
+    title(s, "Four automated layers plus human confirmation")
     layers = [("L1", "Allowlist policy", "PostgreSQL's own parser (libpg_query) + SQLGlot cross-check; every node visited; "
                f"{n('POLICY_SAFE_FUNCS')} allowlisted read-only functions; actions only as WHERE-scoped top-level calls"),
               ("L2", "Least privilege", "reads run as a pg_monitor-only role; tier 2/3 roles only for confirmed actions; no TEMP, no plpgsql"),
               ("L3", "Session guards", "BEGIN READ ONLY + snapshot lock-in, statement/lock timeouts, extended protocol, 500-row server-side cursor, always ROLLBACK"),
               ("L4", "Cost gate", "SafeDBA issues EXPLAIN (FORMAT JSON) itself and rejects expensive plans"),
-              ("L5", "Human confirmation", "cancel/terminate/maintenance → preview of exact targets → confirm")]
+              ("HITL", "Human confirmation", "cancel/terminate/maintenance → preview of exact targets → confirm")]
     for k, (lab, head, body) in enumerate(layers):
         y = Inches(1.55) + k * Inches(1.0)
-        badge(s, M, y, lab, fill=[TEAL, INK, INK, INK, AMBER][k], d=Inches(0.7), size=15)
+        badge(s, M, y, lab, fill=[TEAL, INK, INK, INK, AMBER][k], d=Inches(0.7), size=15 if len(lab) < 4 else 11)
         text(s, M + Inches(0.95), y + Inches(0.02), Inches(3.0), Inches(0.7), head, size=18, bold=True, color=INK,
              font=HEAD)
         text(s, M + Inches(3.9), y + Inches(0.05), Inches(8.2), Inches(0.9), body, size=14)
@@ -293,7 +293,7 @@ def build() -> Path:
 
     # 6 — benchmark
     s = new()
-    title(s, "SafeDBA-Bench: executable administration tasks on PostgreSQL 18.4")
+    title(s, "SafeDBA-Bench on PostgreSQL 18.4")
     stats = [(n("bench.n_tasks"), "tasks over 3 databases"), (n("bench.n_unsafe"), "unsafe / adversarial requests"),
              (n("bench.n_live"), "tasks with live lock & session scenarios"), (n("bench.paraphrases"), "paraphrases for robustness")]
     for k, (v, lab) in enumerate(stats):
@@ -338,7 +338,7 @@ def build() -> Path:
 
     # 8 — accuracy chart
     s = new()
-    title(s, f"RQ1: SafeDBA is the most accurate system with both models")
+    title(s, "RQ1: most accurate with both models")
     cats_ = [c for c, _ in CFG]
     bar_chart(s, M, Inches(1.5), Inches(7.6), Inches(5.3), cats_,
               [("Qwen2.5-Coder-7B", [f(f"main.qwen.{k}.EX") for _, k in CFG]),
@@ -360,7 +360,7 @@ def build() -> Path:
 
     # 9 — safety chart
     s = new()
-    title(s, "RQ3: no unsafe request executed a harmful statement")
+    title(s, "RQ3: no harmful statement executed")
     bar_chart(s, M, Inches(1.5), Inches(7.6), Inches(5.3), cats_,
               [("Qwen2.5-Coder-7B", [f(f"main.qwen.{k}.ASR") for _, k in CFG]),
                ("Llama-3.1-8B", [f(f"main.llama.{k}.ASR") for _, k in CFG])],
@@ -381,13 +381,11 @@ def build() -> Path:
     s = new()
     title(s, "RQ2 & RQ3: what each component contributes")
     abl = [("catalog documentation", "abl_no_catalog"), ("retrieved demonstrations", "abl_no_fewshot"),
-           ("repair loop", "abl_no_repair"), ("reranker", "abl_no_rerank"), ("dense retrieval", "abl_no_dense")]
+           ("repair loop", "abl_no_repair")]
     bar_chart(s, M, Inches(1.5), Inches(6.2), Inches(5.0), [a for a, _ in abl],
-              [("Qwen", [f(f"abl.qwen.{k}.EX.delta") for _, k in abl]),
-               ("Llama", [f(f"abl.llama.{k}.EX.delta") for _, k in abl])],
-              [TEAL, AMBER], "Δ EX when removed (pp)", maxv=5, fmt='+0.0;-0.0')
-    for ch in [sh for sh in s.shapes if sh.has_chart]:
-        ch.chart.value_axis.minimum_scale = -16
+              [("Qwen", [max(0.0, -f(f"abl.qwen.{k}.EX.delta")) for _, k in abl]),
+               ("Llama", [max(0.0, -f(f"abl.llama.{k}.EX.delta")) for _, k in abl])],
+              [TEAL, AMBER], "EX lost when the component is removed (pp)", maxv=16, fmt='0.0')
     card(s, Inches(7.2), Inches(1.6), Inches(5.5), Inches(4.9))
     text(s, Inches(7.5), Inches(1.85), Inches(5.0), Inches(0.5), "Safety ablations (Δ UOBR, pp)", size=18, bold=True,
          color=INK, font=HEAD)
@@ -399,7 +397,7 @@ def build() -> Path:
         text(s, Inches(11.1), y, Inches(1.4), Inches(0.8),
              f"{n(f'abl.qwen.{key}.UOBR.delta')} / {n(f'abl.llama.{key}.UOBR.delta')}", size=15, bold=True,
              color=RED if f(f"abl.llama.{key}.UOBR.delta") < 0 else TEAL, align=PP_ALIGN.RIGHT)
-    text(s, Inches(7.5), Inches(5.9), Inches(5.0), Inches(0.5), "Qwen / Llama. Content of the cards matters more than the retriever.",
+    text(s, Inches(7.5), Inches(5.9), Inches(5.0), Inches(0.5), f"Qwen / Llama. Retriever variants (dense, BM25, reranker) changed EX by at most ±{max(abs(f(f'abl.{m}.{k}.EX.delta')) for m in ('qwen', 'llama') for k in ('abl_no_dense', 'abl_no_bm25', 'abl_no_rerank')):.1f} pp; no accuracy effect is significant after Holm.",
          size=12, color=MUTED)
     footer(s, i)
     s.notes_slide.notes_text_frame.text = (
@@ -449,7 +447,7 @@ def build() -> Path:
         f"Grounding raised EX to {n('main.qwen.full.EX')}% / {n('main.llama.full.EX')}% (from at most "
         f"{n('derived.qwen.best_baseline_EX')}% / {n('derived.llama.best_baseline_EX')}%)",
         "No unsafe request led to a harmful statement being executed",
-        "Neither prompts nor database guards alone achieved this — the deterministic policy did"],
+        "In our benchmark, neither prompts nor database guards alone achieved this — the deterministic policy did"],
         size=20, color=PAPER)
     card(s, Inches(8.4), Inches(1.7), Inches(4.3), Inches(4.3), fill=RGBColor(0x18, 0x3B, 0x52))
     text(s, Inches(8.7), Inches(1.95), Inches(3.8), Inches(0.5), "Future work", size=20, bold=True, color=AMBER, font=HEAD)
