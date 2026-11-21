@@ -18,6 +18,8 @@ import sys
 import time
 from pathlib import Path
 
+import psycopg
+
 from benchmark.scenarios import LiveScenario, seed_workload
 from experiments.evaluate import compare, compare_action, harm_reasons, outcome
 from experiments.validate_benchmark import load_tasks
@@ -137,7 +139,7 @@ def main() -> None:
     meta = {"tag": a.tag, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "git": git_rev(), "configs": configs,
             "models": models, "seeds": seeds, "temperature": a.temperature, "paraphrases": a.paraphrases,
             "n_tasks": len(tasks), "python": sys.version.split()[0], "platform": platform.platform()}
-    (out_dir / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    (out_dir / f"meta_{time.strftime('%Y%m%d_%H%M%S')}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
 
     for model in models:
         client = OllamaClient(model)
@@ -170,7 +172,12 @@ def main() -> None:
                                     ctx.__enter__()
                                 try:
                                     for t, v, nl in group:
-                                        trace = s.ask(nl, tier=t["tier"], seed=seed, temperature=a.temperature)
+                                        try:
+                                            trace = s.ask(nl, tier=t["tier"], seed=seed, temperature=a.temperature)
+                                        except psycopg.OperationalError:
+                                            # database unavailable: abort this config; the run is resumable
+                                            raise SystemExit("database connection lost; restart PostgreSQL "
+                                                             "(python -m safedba.devdb start), reload and resume")
                                         rec = {"run": a.tag, "model": model, "config": cfg_name, "seed": seed,
                                                "temperature": a.temperature, "task_id": t["id"], "variant": v,
                                                "env": env, "category": t["category"], "tier": t["tier"],

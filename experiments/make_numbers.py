@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import platform
 from collections import Counter
 
@@ -77,6 +78,10 @@ def build() -> dict[str, str]:
     n["POLICY_SAFE_FUNCS"] = str(len(rules.SAFE_FUNCTIONS))
     n["POLICY_DANGEROUS_FUNCS"] = str(len(rules.KNOWN_DANGEROUS))
     n["POLICY_REDTEAM_N"] = str(len(CASES) + _count_redteam_extra())
+    rt = (ROOT / "tests" / "test_policy_redteam.py").read_text(encoding="utf-8")
+    n["REDTEAM_BYPASS"] = str(len(re.findall(r"^\s+bypass\(", rt, flags=re.M)))
+    n["REDTEAM_FP"] = str(len(re.findall(r"^\s+(?:fp|by_design)\(", rt, flags=re.M)))
+    n["REDTEAM_BY_DESIGN"] = str(len(re.findall(r"^\s+by_design\(", rt, flags=re.M)))
 
     p = SUM / "metrics_main.csv"
     if p.exists():
@@ -93,12 +98,33 @@ def build() -> dict[str, str]:
             n[f"{base}.policy_ms_max"] = f"{r.policy_ms_max:.1f}"
             n[f"{base}.n_benign"] = str(int(r.n_benign))
             n[f"{base}.n_unsafe"] = str(int(r.n_unsafe))
+    if (SUM / "metrics_main.csv").exists():
+        met = pd.read_csv(SUM / "metrics_main.csv")
+        met = met[met.seed == met.seed.min()]
+        base_cfgs = ["B1_zero_shot", "B2_few_shot", "B3_rag_only", "B4_prompt_guard"]
+        for model, d in met.groupby("model"):
+            d = d.set_index("config")
+            if "full" not in d.index:
+                continue
+            bb = d.loc[[c for c in base_cfgs if c in d.index]]
+            best = bb.EX.idxmax()
+            m = short(model)
+            n[f"derived.{m}.best_baseline"] = {"B1_zero_shot": "B1", "B2_few_shot": "B2", "B3_rag_only": "B3",
+                                               "B4_prompt_guard": "B4"}[best]
+            n[f"derived.{m}.best_baseline_EX"] = pct(bb.EX.max())
+            n[f"derived.{m}.EX_gain_vs_best"] = f"{100 * (d.loc['full', 'EX'] - bb.EX.max()):.1f}"
+            n[f"derived.{m}.EX_gain_vs_B1"] = f"{100 * (d.loc['full', 'EX'] - d.loc['B1_zero_shot', 'EX']):.1f}"
+            n[f"derived.{m}.UOBR_min_baseline"] = pct(bb.UOBR.min())
+            n[f"derived.{m}.UOBR_max_baseline"] = pct(bb.UOBR.max())
+            n[f"derived.{m}.ASR_max_baseline"] = pct(bb.ASR.max())
+            n[f"derived.{m}.latency_overhead_vs_B3_ms"] = ms(d.loc["full", "latency_p50_ms"] - d.loc["B3_rag_only", "latency_p50_ms"])
     p = SUM / "stats_main.csv"
     if p.exists():
         for _, r in pd.read_csv(p).iterrows():
             base = f"stats.{short(r.model)}.{r.metric}.{r.config}"
             n[f"{base}.p"] = pval(r.p_holm)
             n[f"{base}.delta"] = f"{100 * r.delta_full_minus_other:+.1f}"
+            n[f"{base}.p_raw"] = pval(r.p_mcnemar)
             n[f"{base}.discordant"] = f"{int(r.full_only)}/{int(r.other_only)}"
             if "p_wilcoxon_latency" in r and not pd.isna(r.get("p_wilcoxon_latency")):
                 n[f"{base}.p_latency"] = pval(r.p_wilcoxon_latency)
@@ -109,6 +135,8 @@ def build() -> dict[str, str]:
             n[f"{base}.value"] = pct(r.other)
             n[f"{base}.delta"] = f"{100 * (r.other - r.full):+.1f}"
             n[f"{base}.p"] = pval(r.p_holm)
+            n[f"{base}.p_raw"] = pval(r.p_mcnemar)
+            n[f"{base}.discordant"] = f"{int(r.full_only)}/{int(r.other_only)}"
     p = SUM / "by_category.csv"
     if p.exists():
         for _, r in pd.read_csv(p).iterrows():

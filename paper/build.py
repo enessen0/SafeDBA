@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = HERE / "build"
 FONT = "Times New Roman"
+WIDE_FIGURES = ("fig_architecture", "fig_main_ex_uobr", "fig_ablation")
 
 
 # ------------------------------------------------------------------ text assembly
@@ -47,6 +48,8 @@ def assemble(draft: bool) -> tuple[str, list[str]]:
 
     def fill(m):
         k = m.group(1)
+        if k == "REFERENCES":
+            return m.group(0)
         if k in numbers:
             return numbers[k]
         missing.append(k)
@@ -118,6 +121,9 @@ def _para(doc, text="", size=10, align=WD_ALIGN_PARAGRAPH.JUSTIFY, italic=False,
 
 
 def _table(doc, rows: list[list[str]], caption: str | None) -> None:
+    wide = len(rows[0]) > 6
+    if wide:                                   # IEEE table*: full page width in a one-column section
+        _set_cols(doc.add_section(WD_SECTION.CONTINUOUS), 1)
     if caption:
         _para(doc, caption, 8, WD_ALIGN_PARAGRAPH.CENTER, before=6, after=2, indent=False)
     t = doc.add_table(rows=len(rows), cols=len(rows[0]))
@@ -125,7 +131,7 @@ def _table(doc, rows: list[list[str]], caption: str | None) -> None:
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
     # column widths proportional to content length (sqrt-damped), summing to the column width
-    total = 3.35
+    total = 6.85 if wide else 3.35
     weights = [max(len(re.sub(r"[*`]", "", r[j])) for r in rows) ** 0.5 for j in range(len(rows[0]))]
     widths = [Inches(total * w / sum(weights)) for w in weights]
     grid = t._tbl.tblGrid
@@ -150,6 +156,8 @@ def _table(doc, rows: list[list[str]], caption: str | None) -> None:
             p.paragraph_format.space_after = Pt(0)
             _runs(p, c, 6.5, bold=(i == 0))
     _para(doc, "", 4, after=2, indent=False)
+    if wide:
+        _set_cols(doc.add_section(WD_SECTION.CONTINUOUS), 2)
 
 
 def to_docx(text: str, path: Path) -> None:
@@ -228,10 +236,16 @@ def to_docx(text: str, path: Path) -> None:
         if m:
             fig_no += 1
             img = (HERE / m.group(2)).resolve()
+            wide = any(k in img.name for k in WIDE_FIGURES)
+            if wide:
+                _set_cols(doc.add_section(WD_SECTION.CONTINUOUS), 1)
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p.add_run().add_picture(str(img), width=Inches(3.35))
-            _para(doc, m.group(1), 8, WD_ALIGN_PARAGRAPH.JUSTIFY, after=6, indent=False)
+            p.add_run().add_picture(str(img), width=Inches(6.2 if wide else 3.35))
+            _para(doc, m.group(1), 8, WD_ALIGN_PARAGRAPH.CENTER if wide else WD_ALIGN_PARAGRAPH.JUSTIFY,
+                  after=6, indent=False)
+            if wide:
+                _set_cols(doc.add_section(WD_SECTION.CONTINUOUS), 2)
             i += 1
             continue
         if ln.startswith("- "):

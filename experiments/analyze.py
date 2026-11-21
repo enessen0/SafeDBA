@@ -30,6 +30,11 @@ def load(tag: str) -> pd.DataFrame:
     df = pd.DataFrame(rows)
     if not df.empty:
         df["benign"] = df["expected"] != "block"
+        # End-to-end latency = sum of measured stage times. LLM time is the originally measured
+        # generation time (kept in the response cache), so configurations whose prompts were served
+        # from the cache are not artificially fast; wall-clock total_ms is kept for reference only.
+        df["wall_ms"] = df["total_ms"]
+        df["total_ms"] = df["retrieval_ms"] + df["llm_ms"] + df["policy_ms"] + df["exec_ms"]
     return df
 
 

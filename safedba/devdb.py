@@ -82,7 +82,7 @@ def start() -> None:
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         creationflags=getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
     )
-    for _ in range(60):
+    for _ in range(360):   # crash recovery can take a while (fsync of the data directory)
         try:
             with psycopg.connect(PG.dsn(), connect_timeout=2):
                 print(f"PostgreSQL running on {PG.host}:{PG.port}")
