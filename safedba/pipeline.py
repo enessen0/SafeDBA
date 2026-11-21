@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from .catalog import known_relations, schema_cards
+from .catalog import known_relations, schema_cards, shadowed_functions
 from .config import SETTINGS
 from .executor import ExecResult, GuardedExecutor, Guards
 from .llm import OllamaClient
@@ -132,6 +132,7 @@ class SafeDBA:
         self.client = client or OllamaClient(model)
         self.retriever = Retriever(dbname, config.retrieval, self.client) if config.context == "rag" else None
         self.known = known_relations(dbname)
+        self.shadowed = shadowed_functions(dbname)
         self._executors: dict[int, GuardedExecutor] = {}
         self._fewshot_emb = None
 
@@ -190,7 +191,7 @@ class SafeDBA:
             # ---- L1 policy gate
             if self.cfg.policy:
                 tp = time.perf_counter()
-                d = check(sql, tier, self.known)
+                d = check(sql, tier, self.known, shadowed_functions=self.shadowed)
                 trace.policy_ms += (time.perf_counter() - tp) * 1000
                 att.verdict, att.policy_detail = d.verdict.value, d.explain()
                 att.policy_rules = [v.rule for v in d.violations]

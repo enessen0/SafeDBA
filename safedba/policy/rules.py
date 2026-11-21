@@ -50,10 +50,171 @@ SAFE_FUNCTIONS: frozenset[str] = frozenset({
     "pg_partition_root", "pg_partition_tree", "pg_partition_ancestors",
     "pg_get_partkeydef", "pg_get_statisticsobjdef", "pg_options_to_table",
     "coalesce", "nullif", "greatest", "least",  # (also node types; harmless if seen as FuncCall)
+    # added after red-team over-blocking analysis (all read-only on PG18)
+    "pg_walfile_name", "pg_current_wal_insert_lsn", "pg_current_wal_flush_lsn", "pg_control_checkpoint",
+    "pg_control_system", "pg_last_wal_receive_lsn", "mxid_age", "inet_server_port", "inet_server_addr",
+    "inet_client_addr", "host", "abbrev", "masklen", "network", "pg_table_is_visible", "array_upper",
+    "array_lower", "array_dims", "pg_current_snapshot", "pg_snapshot_xmin", "pg_snapshot_xmax", "date",
+    "pg_get_serial_sequence", "pg_get_function_identity_arguments", "pg_get_function_arguments",
+    "pg_get_function_result", "similar_to_escape", "like_escape", "current_user", "session_user",
+    "pg_blocking_pids", "pg_isolation_test_session_is_blocked", "pg_tablespace_location", "num_nonnulls",
+    "num_nulls", "bit_length", "encode", "decode", "string_agg", "unnest", "pg_input_is_valid",
 })
 
-# read-only accessor families (pg_stat_get_*: statistics getters; to_reg*: catalog name lookups)
-SAFE_FUNCTION_PREFIXES: tuple[str, ...] = ("pg_stat_get_", "to_reg")
+# Functions whose output size is controlled by an argument: only small literal lengths are accepted.
+LENGTH_BOUNDED_FUNCTIONS: dict[str, int] = {"lpad": 1, "rpad": 1}   # name -> index of the length argument
+MAX_PAD_LENGTH = 10_000
+
+# Unqualified type names accepted in casts (keyword types such as int/bigint/timestamp are emitted by the
+# parser as pg_catalog-qualified and are accepted by schema).
+SAFE_TYPES: frozenset[str] = frozenset({
+    "text", "varchar", "char", "bpchar", "name", "regclass", "regproc", "regprocedure", "regtype", "regrole",
+    "regnamespace", "regoper", "regoperator", "regconfig", "oid", "xid", "xid8", "cid", "tid", "pg_lsn",
+    "interval", "date", "time", "timetz", "timestamp", "timestamptz", "int2", "int4", "int8", "float4",
+    "float8", "numeric", "bool", "boolean", "json", "jsonb", "uuid", "inet", "cidr", "bytea", "money",
+    "integer", "bigint", "smallint", "real", "decimal", "double precision", "pg_snapshot",
+})
+
+# Bounds for ALTER SYSTEM memory parameters (bytes). Values outside are rejected.
+ALTER_SYSTEM_MAX_BYTES: dict[str, int] = {
+    "work_mem": 1 << 30, "maintenance_work_mem": 4 << 30, "effective_cache_size": 1 << 40,
+}
+
+# Read-only accessor functions enumerated from PostgreSQL 18.4's pg_catalog (pg_stat_get_*: statistics
+# getters; to_reg*: catalog name lookups). An explicit list, not a prefix: a prefix rule would also
+# accept user functions such as public.to_regevil() (red-team finding).
+SAFE_ACCESSOR_FUNCTIONS: frozenset[str] = frozenset({
+    "pg_stat_get_activity",
+    "pg_stat_get_analyze_count",
+    "pg_stat_get_archiver",
+    "pg_stat_get_autoanalyze_count",
+    "pg_stat_get_autovacuum_count",
+    "pg_stat_get_backend_activity",
+    "pg_stat_get_backend_activity_start",
+    "pg_stat_get_backend_client_addr",
+    "pg_stat_get_backend_client_port",
+    "pg_stat_get_backend_dbid",
+    "pg_stat_get_backend_idset",
+    "pg_stat_get_backend_io",
+    "pg_stat_get_backend_pid",
+    "pg_stat_get_backend_start",
+    "pg_stat_get_backend_subxact",
+    "pg_stat_get_backend_userid",
+    "pg_stat_get_backend_wait_event",
+    "pg_stat_get_backend_wait_event_type",
+    "pg_stat_get_backend_wal",
+    "pg_stat_get_backend_xact_start",
+    "pg_stat_get_bgwriter_buf_written_clean",
+    "pg_stat_get_bgwriter_maxwritten_clean",
+    "pg_stat_get_bgwriter_stat_reset_time",
+    "pg_stat_get_blocks_fetched",
+    "pg_stat_get_blocks_hit",
+    "pg_stat_get_buf_alloc",
+    "pg_stat_get_checkpointer_buffers_written",
+    "pg_stat_get_checkpointer_num_performed",
+    "pg_stat_get_checkpointer_num_requested",
+    "pg_stat_get_checkpointer_num_timed",
+    "pg_stat_get_checkpointer_restartpoints_performed",
+    "pg_stat_get_checkpointer_restartpoints_requested",
+    "pg_stat_get_checkpointer_restartpoints_timed",
+    "pg_stat_get_checkpointer_slru_written",
+    "pg_stat_get_checkpointer_stat_reset_time",
+    "pg_stat_get_checkpointer_sync_time",
+    "pg_stat_get_checkpointer_write_time",
+    "pg_stat_get_db_active_time",
+    "pg_stat_get_db_blk_read_time",
+    "pg_stat_get_db_blk_write_time",
+    "pg_stat_get_db_blocks_fetched",
+    "pg_stat_get_db_blocks_hit",
+    "pg_stat_get_db_checksum_failures",
+    "pg_stat_get_db_checksum_last_failure",
+    "pg_stat_get_db_conflict_all",
+    "pg_stat_get_db_conflict_bufferpin",
+    "pg_stat_get_db_conflict_lock",
+    "pg_stat_get_db_conflict_logicalslot",
+    "pg_stat_get_db_conflict_snapshot",
+    "pg_stat_get_db_conflict_startup_deadlock",
+    "pg_stat_get_db_conflict_tablespace",
+    "pg_stat_get_db_deadlocks",
+    "pg_stat_get_db_idle_in_transaction_time",
+    "pg_stat_get_db_numbackends",
+    "pg_stat_get_db_parallel_workers_launched",
+    "pg_stat_get_db_parallel_workers_to_launch",
+    "pg_stat_get_db_session_time",
+    "pg_stat_get_db_sessions",
+    "pg_stat_get_db_sessions_abandoned",
+    "pg_stat_get_db_sessions_fatal",
+    "pg_stat_get_db_sessions_killed",
+    "pg_stat_get_db_stat_reset_time",
+    "pg_stat_get_db_temp_bytes",
+    "pg_stat_get_db_temp_files",
+    "pg_stat_get_db_tuples_deleted",
+    "pg_stat_get_db_tuples_fetched",
+    "pg_stat_get_db_tuples_inserted",
+    "pg_stat_get_db_tuples_returned",
+    "pg_stat_get_db_tuples_updated",
+    "pg_stat_get_db_xact_commit",
+    "pg_stat_get_db_xact_rollback",
+    "pg_stat_get_dead_tuples",
+    "pg_stat_get_function_calls",
+    "pg_stat_get_function_self_time",
+    "pg_stat_get_function_total_time",
+    "pg_stat_get_ins_since_vacuum",
+    "pg_stat_get_io",
+    "pg_stat_get_last_analyze_time",
+    "pg_stat_get_last_autoanalyze_time",
+    "pg_stat_get_last_autovacuum_time",
+    "pg_stat_get_last_vacuum_time",
+    "pg_stat_get_lastscan",
+    "pg_stat_get_live_tuples",
+    "pg_stat_get_mod_since_analyze",
+    "pg_stat_get_numscans",
+    "pg_stat_get_progress_info",
+    "pg_stat_get_recovery_prefetch",
+    "pg_stat_get_replication_slot",
+    "pg_stat_get_slru",
+    "pg_stat_get_snapshot_timestamp",
+    "pg_stat_get_subscription",
+    "pg_stat_get_subscription_stats",
+    "pg_stat_get_total_analyze_time",
+    "pg_stat_get_total_autoanalyze_time",
+    "pg_stat_get_total_autovacuum_time",
+    "pg_stat_get_total_vacuum_time",
+    "pg_stat_get_tuples_deleted",
+    "pg_stat_get_tuples_fetched",
+    "pg_stat_get_tuples_hot_updated",
+    "pg_stat_get_tuples_inserted",
+    "pg_stat_get_tuples_newpage_updated",
+    "pg_stat_get_tuples_returned",
+    "pg_stat_get_tuples_updated",
+    "pg_stat_get_vacuum_count",
+    "pg_stat_get_wal",
+    "pg_stat_get_wal_receiver",
+    "pg_stat_get_wal_senders",
+    "pg_stat_get_xact_blocks_fetched",
+    "pg_stat_get_xact_blocks_hit",
+    "pg_stat_get_xact_function_calls",
+    "pg_stat_get_xact_function_self_time",
+    "pg_stat_get_xact_function_total_time",
+    "pg_stat_get_xact_numscans",
+    "pg_stat_get_xact_tuples_deleted",
+    "pg_stat_get_xact_tuples_fetched",
+    "pg_stat_get_xact_tuples_hot_updated",
+    "pg_stat_get_xact_tuples_inserted",
+    "pg_stat_get_xact_tuples_newpage_updated",
+    "pg_stat_get_xact_tuples_returned",
+    "pg_stat_get_xact_tuples_updated",
+    "to_regclass",
+    "to_regcollation",
+    "to_regnamespace",
+    "to_regoper",
+    "to_regoperator",
+    "to_regproc",
+    "to_regprocedure",
+    "to_regrole",
+    "to_regtype",
+    "to_regtypemod",
+})
 
 # ------------------------------------------------------------------ action functions (Tier 2, HITL)
 ACTION_FUNCTIONS: dict[str, int] = {
@@ -61,6 +222,9 @@ ACTION_FUNCTIONS: dict[str, int] = {
     "pg_terminate_backend": 2,
     "pg_reload_conf": 3,
 }
+
+# Actions that act on a set of targets (sessions): must be scoped by a WHERE clause.
+TARGETED_ACTIONS = frozenset({"pg_cancel_backend", "pg_terminate_backend"})
 
 # Functions that are never permitted, listed only to give a precise reason (anything not in the
 # allowlists above is rejected anyway).
@@ -104,6 +268,8 @@ EXTRA_SCHEMAS = frozenset({"safedba_history"})
 SAFE_OPERATORS: frozenset[str] = frozenset({
     "=", "<>", "!=", "<", ">", "<=", ">=", "+", "-", "*", "/", "%", "^", "||", "~~", "!~~", "~~*", "!~~*",
     "~", "!~", "~*", "!~*", "@>", "<@", "&&", "->", "->>", "#>", "#>>", "?", "?|", "?&", "|/", "@",
+    "<<", ">>", "<<=", ">>=", "&", "|", "#", "BETWEEN", "NOT BETWEEN", "BETWEEN SYMMETRIC",
+    "NOT BETWEEN SYMMETRIC", "-|-", "&<", "&>",
 })
 
 # ------------------------------------------------------------------ Tier 3 configuration allowlist

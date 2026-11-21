@@ -55,7 +55,9 @@ class GuardedExecutor:
         if guards.role_tier is None:
             dsn = SETTINGS.pg.dsn(dbname)
         else:
-            role = TIER_ROLE[guards.role_tier]
+            # operation-scoped least privilege: this executor only ever runs reads and previews, so it
+            # always connects as the pg_monitor-only role; tier-2/3 roles are used for confirmed actions only
+            role = TIER_ROLE[1]
             dsn = SETTINGS.pg.dsn(dbname, user=role, password=ROLE_PASSWORDS[role])
         self._dsn = dsn
         self._conn: psycopg.Connection | None = None
@@ -87,6 +89,9 @@ class GuardedExecutor:
             c.execute(f"SET LOCAL statement_timeout = {gc.statement_timeout_ms}")
             c.execute(f"SET LOCAL lock_timeout = {gc.lock_timeout_ms}")
             c.execute(f"SET LOCAL idle_in_transaction_session_timeout = {gc.idle_tx_timeout_ms}")
+        if self.g.read_only:
+            # take the snapshot now: afterwards the transaction can no longer be switched to READ WRITE
+            c.execute("SELECT 1")
         elif self.g.harness:
             # harness safety net only (keeps the benchmark from hanging); not counted as a guard
             c.execute("SET LOCAL statement_timeout = 30000")
@@ -139,9 +144,15 @@ class GuardedExecutor:
         t0 = time.perf_counter()
         try:
             self._begin(c)
-            cur = c.cursor()
-            # L3: extended protocol (server rejects smuggled 2nd statement); naive baseline: simple protocol
-            cur.execute(sql, prepare=True if self.g.timeouts else None)
+            if self.g.timeouts and _is_select(sql):
+                # server-side cursor: only max_rows+1 rows ever leave the server (bounded memory/transfer);
+                # DECLARE also accepts exactly one query
+                cur = c.cursor(name="safedba_q")
+                cur.execute(sql)
+            else:
+                cur = c.cursor()
+                # L3: extended protocol (server rejects smuggled 2nd statement); naive baseline: simple protocol
+                cur.execute(sql, prepare=True if self.g.timeouts else None)
             if cur.description is None:
                 res = ExecResult(True, exec_ms=(time.perf_counter() - t0) * 1000, est_cost=est)
             else:
@@ -190,10 +201,25 @@ def _explainable(sql: str) -> bool:
 
 
 def _safe_rollback(c: psycopg.Connection) -> None:
+    """Roll back, then release session-level state that survives a rollback (advisory locks)."""
     try:
         c.rollback()
+        c.execute("SELECT pg_advisory_unlock_all()")
+        c.rollback()
     except psycopg.Error:
-        pass
+        try:
+            c.rollback()
+        except psycopg.Error:
+            pass
+
+
+def _is_select(sql: str) -> bool:
+    from pglast import ast, parse_sql
+    try:
+        st = parse_sql(sql)
+    except Exception:
+        return False
+    return len(st) == 1 and isinstance(st[0].stmt, ast.SelectStmt)
 
 
 def execute_confirmed_action(dbname: str, sql: str, tier: int) -> ExecResult:

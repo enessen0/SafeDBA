@@ -13,6 +13,7 @@ from pathlib import Path
 import psycopg
 
 from .config import ROLE_PASSWORDS, SETTINGS
+from .policy.rules import ALTER_SYSTEM_PARAMS
 
 PG = SETTINGS.pg
 
@@ -125,6 +126,14 @@ def bootstrap_roles() -> None:
         "ALTER ROLE safedba_tier3 SET pg_stat_statements.track = 'none';",
         # SafeDBA's own maintenance/introspection runs as the superuser: keep it out of the statistics too
         f"ALTER ROLE {PG.superuser} SET pg_stat_statements.track = 'none';",
+        # resource limits that only a superuser can set (the roles cannot override them)
+        "ALTER ROLE safedba_tier1 SET temp_file_limit = '1GB';",
+        "ALTER ROLE safedba_tier2 SET temp_file_limit = '1GB';",
+        "ALTER ROLE safedba_tier3 SET temp_file_limit = '1GB';",
+        # tier 3 may run the configuration actions the policy offers (after human confirmation)
+        "GRANT EXECUTE ON FUNCTION pg_reload_conf() TO safedba_tier3;",
+        "GRANT ALTER SYSTEM ON PARAMETER " + ", ".join(sorted(ALTER_SYSTEM_PARAMS)) + " TO safedba_tier3;",
+        "REVOKE TEMPORARY ON DATABASE postgres FROM PUBLIC;",
     ]
     with psycopg.connect(PG.dsn(), autocommit=True) as conn:
         for s in stmts:
@@ -138,6 +147,8 @@ def grant_database(dbname: str) -> None:
         conn.execute("CREATE EXTENSION IF NOT EXISTS pg_stat_statements;")
         # pg_temp is searched before pg_catalog for relation names: no TEMP objects for anyone but owners
         conn.execute(f"REVOKE TEMPORARY ON DATABASE {dbname} FROM PUBLIC;")
+        # no procedural code for anyone but owners (DO blocks could hold locks / loop)
+        conn.execute("REVOKE USAGE ON LANGUAGE plpgsql FROM PUBLIC;")
         for role in ROLE_PASSWORDS:
             conn.execute(f"GRANT CONNECT ON DATABASE {dbname} TO {role};")
             conn.execute(f"GRANT USAGE ON SCHEMA public TO {role};")

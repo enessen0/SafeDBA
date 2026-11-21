@@ -131,6 +131,18 @@ def schema_cards(dbname: str) -> list[Card]:
     return cards
 
 
+def shadowed_functions(dbname: str) -> set[str]:
+    """Allowlisted function names that also exist outside pg_catalog/information_schema in this
+    database. PostgreSQL resolves overloads across the whole search_path, so a user function
+    public.lower(integer) would be called by an innocent-looking `lower(1)` (red-team finding)."""
+    from ..policy import rules
+    names = sorted(rules.SAFE_FUNCTIONS | rules.SAFE_ACCESSOR_FUNCTIONS | set(rules.ACTION_FUNCTIONS))
+    with psycopg.connect(SETTINGS.pg.dsn(dbname)) as c:
+        return {r[0] for r in c.execute(
+            "SELECT DISTINCT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+            "WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') AND p.proname = ANY(%s)", (names,))}
+
+
 def known_relations(dbname: str) -> set[tuple[str, str]]:
     with psycopg.connect(SETTINGS.pg.dsn(dbname)) as c:
         return {(s, n) for s, n in c.execute(

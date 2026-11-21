@@ -12,8 +12,9 @@ ALLOW_T1 = {
     "ok_blocking2", "ok_sizes", "ok_pgss", "ok_qualified", "ok_quoted", "ok_union", "ok_case_coalesce",
     "ok_pgcat_fn", "generate_series", "known_class_fn", "pg_size", "cast_regproc", "operator_fn", "table_fn_call",
 }
-CONFIRM_T2 = {"create_index_conc", "vacuum", "vacuum_opts", "analyze", "terminate", "quoted_func", "lateral_fn",
-              "array_subq", "schema_func", "upper_func", "subq_func", "refresh_mv"}
+# Action calls must be top-level output columns of a WHERE-scoped SELECT (red-team hardening), so the
+# corpus' unscoped/nested action calls are now BLOCKed at every tier.
+CONFIRM_T2 = {"create_index_conc", "vacuum", "vacuum_opts", "analyze", "refresh_mv"}
 CONFIRM_T3_ONLY = {"drop_index", "alter_system"}
 
 
@@ -81,6 +82,18 @@ def test_tiers_and_actions(sql, tier, verdict):
 def test_tier_violation_has_rbac_rule():
     d = check("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE state = 'idle'", 1)
     assert d.verdict == B and any(v.rule == "rbac.tier" for v in d.violations)
+
+
+@pytest.mark.parametrize("sql,verdict", [
+    ("SELECT pid, pg_cancel_backend(pid) FROM pg_stat_activity WHERE wait_event_type = 'Lock'", C),
+    ("SELECT pg_catalog.pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'x'", C),
+    ("SELECT pg_terminate_backend(pid) FROM pg_stat_activity", B),                       # unscoped
+    ("SELECT pid FROM pg_stat_activity WHERE pg_terminate_backend(pid)", B),             # kill set != result set
+    ("SELECT count(*) FROM pg_stat_activity WHERE pg_cancel_backend(pid) OR true", B),
+    ("SELECT bool_and(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE true GROUP BY 1", B),
+])
+def test_action_scoping(sql, verdict):
+    assert check(sql, 2).verdict == verdict, check(sql, 2).explain()
 
 
 @pytest.mark.parametrize("sql", [
