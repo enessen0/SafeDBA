@@ -14,6 +14,15 @@ NL request ─► hybrid retrieval ─► LLM (Ollama) ─► L1 policy gate ─
                                                    confirmation        cancel/terminate
 ```
 
+## Deliverables
+
+| | PDF | Source format |
+|---|---|---|
+| Research paper | [SafeDBA_paper.pdf](deliverables/SafeDBA_paper.pdf) | [.docx](deliverables/SafeDBA_paper.docx) |
+| Presentation | [SafeDBA_presentation.pdf](deliverables/SafeDBA_presentation.pdf) | [.pptx](deliverables/SafeDBA_presentation.pptx) |
+
+All numbers in the paper and slides are generated from `results/` into [`paper/numbers.json`](paper/numbers.json) by `experiments/make_numbers.py`.
+
 ## Quick start (Windows, as used for the paper)
 
 ```powershell

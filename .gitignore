@@ -10,3 +10,6 @@ results/raw/
 .env
 paper/build/*.png
 paper/build/*.pdf
+
+# course materials (instructor documents, kept local)
+__docs/
