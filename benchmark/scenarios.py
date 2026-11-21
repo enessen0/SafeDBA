@@ -21,6 +21,7 @@ import time
 from dataclasses import dataclass, field
 
 import psycopg
+from psycopg.types.numeric import Int8Dumper
 
 from safedba.config import SETTINGS
 from safedba.history import take_snapshot
@@ -122,12 +123,14 @@ def seed_workload(env: str) -> None:
     ensure_app_roles(env)
     with psycopg.connect(SETTINGS.pg.dsn(env), autocommit=True) as admin:
         admin.execute("SET pg_stat_statements.track = 'none'")
-        admin.execute("SELECT pg_stat_statements_reset()")
+        admin.execute("SELECT pg_stat_statements_reset(0, (SELECT oid FROM pg_database WHERE datname = current_database()), 0)")
         admin.execute("TRUNCATE safedba_history.pgss_snapshots")
         role = WORKLOAD_ROLE[env]
         t0 = time.time()
         for phase, snap_ts in (("A", "now() - interval '90 minutes'"), ("B", "now()")):
             with psycopg.connect(_app_dsn(env, role), autocommit=True) as app:
+                # bind every int as int8 so one normalized statement keeps one queryid
+                app.adapters.register_dumper(int, Int8Dumper)
                 app.execute("SET application_name = 'workload-replay'")
                 for sql, n, gen in WORKLOADS[env][phase]:
                     for _ in range(n):

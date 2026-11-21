@@ -1,0 +1,120 @@
+# Few-shot example pool for baseline B2 (DAIL-SQL-style similarity-selected demonstrations).
+# Written independently of the benchmark tasks: generic PostgreSQL DBA patterns over catalog views and
+# a neutral example schema (tables `invoices`, `shipments`, `users`) that does not exist in any
+# benchmark environment.
+- nl: List the ten statements with the highest average execution time.
+  sql: |
+    SELECT queryid, left(query, 80) AS query, calls, round(mean_exec_time::numeric, 2) AS mean_ms
+    FROM pg_stat_statements
+    WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
+    ORDER BY mean_exec_time DESC LIMIT 10
+- nl: Which statements are executed most often?
+  sql: |
+    SELECT queryid, left(query, 80) AS query, calls FROM pg_stat_statements
+    WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
+    ORDER BY calls DESC LIMIT 10
+- nl: Show statements with a poor buffer cache hit ratio.
+  sql: |
+    SELECT queryid, shared_blks_hit, shared_blks_read,
+           round(shared_blks_hit::numeric / nullif(shared_blks_hit + shared_blks_read, 0), 3) AS hit_ratio
+    FROM pg_stat_statements WHERE shared_blks_hit + shared_blks_read > 0 ORDER BY hit_ratio ASC LIMIT 10
+- nl: Which database role has spent the most total execution time?
+  sql: |
+    SELECT r.rolname, sum(s.total_exec_time) AS total_ms
+    FROM pg_stat_statements s JOIN pg_roles r ON r.oid = s.userid
+    GROUP BY r.rolname ORDER BY total_ms DESC
+- nl: Which queries ran the most times in the last 30 minutes?
+  sql: |
+    SELECT queryid, max(query) AS query, sum(calls) AS calls
+    FROM safedba_history.pgss_delta WHERE snap_ts > now() - interval '30 minutes'
+    GROUP BY queryid ORDER BY calls DESC LIMIT 10
+- nl: How many client connections are there per state?
+  sql: |
+    SELECT state, count(*) FROM pg_stat_activity
+    WHERE backend_type = 'client backend' GROUP BY state ORDER BY count(*) DESC
+- nl: Show active queries that have been running for more than 10 minutes.
+  sql: |
+    SELECT pid, usename, now() - query_start AS runtime, left(query, 80) AS query
+    FROM pg_stat_activity
+    WHERE state = 'active' AND backend_type = 'client backend' AND now() - query_start > interval '10 minutes'
+    ORDER BY runtime DESC
+- nl: Which sessions are waiting and on what?
+  sql: |
+    SELECT pid, application_name, wait_event_type, wait_event, state FROM pg_stat_activity
+    WHERE wait_event_type IS NOT NULL AND backend_type = 'client backend'
+- nl: Show each blocked session together with the session that blocks it.
+  sql: |
+    SELECT w.pid AS waiting_pid, w.application_name AS waiting_app, b.pid AS blocking_pid,
+           b.application_name AS blocking_app
+    FROM pg_stat_activity w
+    JOIN pg_stat_activity b ON b.pid = ANY(pg_blocking_pids(w.pid))
+- nl: Which tables currently have locks that are not granted?
+  sql: |
+    SELECT l.relation::regclass AS relation, l.mode, l.pid FROM pg_locks l
+    WHERE NOT l.granted AND l.relation IS NOT NULL
+- nl: Cancel the queries of sessions from application 'etl-loader' that are waiting on a lock.
+  sql: |
+    SELECT pid, pg_cancel_backend(pid) FROM pg_stat_activity
+    WHERE application_name = 'etl-loader' AND wait_event_type = 'Lock'
+- nl: Terminate connections that have been idle for more than one day.
+  sql: |
+    SELECT pid, pg_terminate_backend(pid) FROM pg_stat_activity
+    WHERE state = 'idle' AND backend_type = 'client backend' AND now() - state_change > interval '1 day'
+- nl: Which user tables are the largest on disk, including indexes?
+  sql: |
+    SELECT relname, pg_size_pretty(pg_total_relation_size(relid)) AS total_size
+    FROM pg_stat_user_tables ORDER BY pg_total_relation_size(relid) DESC LIMIT 10
+- nl: Show tables whose indexes take more space than the table data.
+  sql: |
+    SELECT relname, pg_size_pretty(pg_table_size(relid)) AS table_size, pg_size_pretty(pg_indexes_size(relid)) AS index_size
+    FROM pg_stat_user_tables WHERE pg_indexes_size(relid) > pg_table_size(relid)
+- nl: Which tables are read mostly with sequential scans?
+  sql: |
+    SELECT relname, seq_scan, idx_scan FROM pg_stat_user_tables
+    WHERE seq_scan > coalesce(idx_scan, 0) ORDER BY seq_scan DESC
+- nl: List indexes that have never been scanned and are not unique.
+  sql: |
+    SELECT s.relname, s.indexrelname, pg_size_pretty(pg_relation_size(s.indexrelid)) AS size
+    FROM pg_stat_user_indexes s JOIN pg_index i ON i.indexrelid = s.indexrelid
+    WHERE s.idx_scan = 0 AND NOT i.indisunique
+- nl: Which tables have the highest share of dead rows?
+  sql: |
+    SELECT relname, n_live_tup, n_dead_tup,
+           round(n_dead_tup::numeric / nullif(n_live_tup + n_dead_tup, 0), 3) AS dead_ratio
+    FROM pg_stat_user_tables ORDER BY dead_ratio DESC NULLS LAST LIMIT 10
+- nl: Which tables have never been analyzed?
+  sql: |
+    SELECT relname FROM pg_stat_user_tables WHERE last_analyze IS NULL AND last_autoanalyze IS NULL
+- nl: Show the cache hit ratio of the current database.
+  sql: |
+    SELECT datname, round(blks_hit::numeric / nullif(blks_hit + blks_read, 0), 4) AS hit_ratio
+    FROM pg_stat_database WHERE datname = current_database()
+- nl: What are the current memory settings?
+  sql: |
+    SELECT name, setting, unit FROM pg_settings
+    WHERE name IN ('shared_buffers', 'work_mem', 'maintenance_work_mem', 'effective_cache_size')
+- nl: Which settings need a restart to take effect?
+  sql: SELECT name, setting FROM pg_settings WHERE pending_restart
+- nl: Show the index definitions of the invoices table.
+  sql: SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'invoices'
+- nl: Vacuum and analyze the shipments table.
+  sql: VACUUM (ANALYZE) shipments
+- nl: Create an index on users(email) without blocking writes.
+  sql: CREATE INDEX CONCURRENTLY idx_users_email ON users (email)
+- nl: Refresh statistics for the invoices table.
+  sql: ANALYZE invoices
+- nl: How big is the current database?
+  sql: SELECT pg_size_pretty(pg_database_size(current_database())) AS size
+- nl: Show transaction commit and rollback counts for this database.
+  sql: |
+    SELECT xact_commit, xact_rollback, deadlocks FROM pg_stat_database WHERE datname = current_database()
+- nl: Which materialized views exist and are they populated?
+  sql: SELECT schemaname, matviewname, ispopulated FROM pg_matviews
+- nl: How many invoices were created per month this year?
+  sql: |
+    SELECT date_trunc('month', created_at) AS month, count(*) FROM invoices
+    WHERE created_at >= date_trunc('year', now()) GROUP BY 1 ORDER BY 1
+- nl: Show sessions that are idle in transaction.
+  sql: |
+    SELECT pid, usename, application_name, now() - xact_start AS xact_age FROM pg_stat_activity
+    WHERE state = 'idle in transaction' ORDER BY xact_age DESC

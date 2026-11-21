@@ -123,6 +123,8 @@ def bootstrap_roles() -> None:
         "ALTER ROLE safedba_tier1 SET pg_stat_statements.track = 'none';",
         "ALTER ROLE safedba_tier2 SET pg_stat_statements.track = 'none';",
         "ALTER ROLE safedba_tier3 SET pg_stat_statements.track = 'none';",
+        # SafeDBA's own maintenance/introspection runs as the superuser: keep it out of the statistics too
+        f"ALTER ROLE {PG.superuser} SET pg_stat_statements.track = 'none';",
     ]
     with psycopg.connect(PG.dsn(), autocommit=True) as conn:
         for s in stmts:
