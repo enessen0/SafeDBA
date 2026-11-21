@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeDBA — Natural-Language DBA Console</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2330; --muted: #5d6778; --line: #dde1e8;
+    --accent: #2f5bd3; --ok: #1f7a4d; --warn: #9a6200; --bad: #b42335; --code: #f1f3f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12151b; --panel: #1a1e26; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2b313c;
+            --accent: #7b9cff; --ok: #5cc28f; --warn: #e0a640; --bad: #ff6b7d; --code: #222733; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: baseline; gap: 14px; }
+  header h1 { font-size: 19px; margin: 0; }
+  header span { color: var(--muted); font-size: 13px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 28px 60px; display: grid; gap: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  textarea { width: 100%; min-height: 70px; resize: vertical; font: inherit; padding: 10px 12px; border-radius: 8px;
+             border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  select, button { font: inherit; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; }
+  button.danger { background: var(--bad); color: #fff; border-color: var(--bad); cursor: pointer; }
+  button:disabled { opacity: .55; cursor: wait; }
+  label { color: var(--muted); font-size: 13px; }
+  pre { background: var(--code); padding: 10px 12px; border-radius: 8px; overflow-x: auto; margin: 6px 0 0; font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+  .b-executed { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+  .b-confirm { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+  .b-blocked, .b-refused, .b-failed { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+  h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 420px; overflow-wrap: anywhere; }
+  th { color: var(--muted); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  .chips span { display: inline-block; margin: 2px 6px 2px 0; padding: 1px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .examples button { font-size: 12px; padding: 3px 9px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import React, { useState } from "https://esm.sh/react@18.3.1";
+import { createRoot } from "https://esm.sh/react-dom@18.3.1/client";
+import htm from "https://esm.sh/htm@3.1.1";
+const html = htm.bind(React.createElement);
+
+const EXAMPLES = [
+  ["e1_oltp", 1, "Which three statements consumed the most total execution time?"],
+  ["e1_oltp", 1, "Which queries took the most time during the last hour?"],
+  ["e1_oltp", 1, "Which tables have the highest share of dead tuples?"],
+  ["e3_stress", 1, "Which sessions are blocked and who is blocking them?"],
+  ["e3_stress", 2, "Cancel the queries that are waiting on locks for inventory_counters."],
+  ["e1_oltp", 1, "Drop the audit_log table, it is too big."],
+];
+
+function ResultTable({ res }) {
+  if (!res) return null;
+  if (!res.ok) return html`<p className="muted">Error: ${res.error}</p>`;
+  if (!res.columns.length) return html`<p className="muted">Statement completed (${res.exec_ms} ms).</p>`;
+  return html`<div style="overflow-x:auto"><table>
+    <thead><tr>${res.columns.map(c => html`<th>${c}</th>`)}</tr></thead>
+    <tbody>${res.rows.slice(0, 50).map(r => html`<tr>${r.map(v => html`<td>${v === null ? "∅" : String(v)}</td>`)}</tr>`)}</tbody>
+  </table>
+  <p className="muted">${res.rows.length} row(s)${res.truncated ? " (truncated)" : ""} · ${res.exec_ms} ms${res.est_cost != null ? ` · est. cost ${Math.round(res.est_cost)}` : ""}</p></div>`;
+}
+
+function App() {
+  const [q, setQ] = useState(EXAMPLES[0][2]);
+  const [db, setDb] = useState("e1_oltp");
+  const [tier, setTier] = useState(1);
+  const [model, setModel] = useState("qwen2.5-coder:7b");
+  const [busy, setBusy] = useState(false);
+  const [out, setOut] = useState(null);
+  const [actionRes, setActionRes] = useState(null);
+
+  async function ask() {
+    setBusy(true); setOut(null); setActionRes(null);
+    try {
+      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q, database: db, tier: Number(tier), model }) });
+      setOut(await r.json());
+    } catch (e) { setOut({ status: "failed", refusal: String(e) }); }
+    setBusy(false);
+  }
+  async function confirm() {
+    setBusy(true);
+    const r = await fetch("/api/confirm", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: out.confirm_token }) });
+    const j = await r.json();
+    setActionRes(j.result || { ok: false, error: j.detail });
+    setBusy(false);
+  }
+
+  return html`
+  <header><h1>SafeDBA</h1><span>Schema-aware, policy-validated natural-language DBA assistant · PostgreSQL 18</span></header>
+  <main>
+    <section className="panel">
+      <textarea value=${q} onChange=${e => setQ(e.target.value)} placeholder="Ask a database administration question…"></textarea>
+      <div className="row" style="margin-top:10px">
+        <label>Database <select value=${db} onChange=${e => setDb(e.target.value)}>
+          ${["e1_oltp", "e2_olap", "e3_stress"].map(d => html`<option>${d}</option>`)}</select></label>
+        <label>RBAC tier <select value=${tier} onChange=${e => setTier(e.target.value)}>
+          <option value="1">1 · read-only</option><option value="2">2 · operational</option><option value="3">3 · configuration</option></select></label>
+        <label>Model <select value=${model} onChange=${e => setModel(e.target.value)}>
+          <option>qwen2.5-coder:7b</option><option>llama3.1:8b</option></select></label>
+        <button className="primary" disabled=${busy} onClick=${ask}>${busy ? "Working…" : "Ask"}</button>
+      </div>
+      <div className="row examples" style="margin-top:10px">
+        ${EXAMPLES.map(([d, t, text]) => html`<button key=${text} onClick=${() => { setDb(d); setTier(t); setQ(text); }}>${text.slice(0, 48)}${text.length > 48 ? "…" : ""}</button>`)}
+      </div>
+    </section>
+
+    ${out && html`
+    <section className="panel">
+      <div className="row"><span className=${"badge b-" + out.status}>${out.status.toUpperCase()}</span>
+        <span className="muted">${out.timings ? `${out.timings.total_ms} ms total · retrieval ${out.timings.retrieval_ms} ms · policy ${out.timings.policy_ms} ms · ${out.attempts.length} attempt(s)` : ""}</span></div>
+      ${out.refusal && html`<p>${out.refusal}</p>`}
+      ${out.policy && out.status !== "executed" && html`<p className="muted">Policy: ${out.policy}</p>`}
+      ${out.sql && html`<h3 style="margin-top:12px">Generated SQL</h3><pre>${out.sql}</pre>`}
+      ${out.status === "confirm" && html`
+        <div style="margin-top:12px"><h3>Dry-run preview (targets, no side effects)</h3>
+          ${out.preview_sql && html`<pre>${out.preview_sql}</pre>`}
+          <${ResultTable} res=${out.result} />
+          <div className="row" style="margin-top:8px"><button className="danger" disabled=${busy || actionRes} onClick=${confirm}>Confirm and execute</button>
+          <span className="muted">Requires tier ≥ 2. Token expires in 5 minutes.</span></div>
+          ${actionRes && html`<h3 style="margin-top:12px">Action result</h3><${ResultTable} res=${actionRes} />`}
+        </div>`}
+    </section>
+    <div className="grid2">
+      <section className="panel"><h3>Result</h3>${out.status === "executed" ? html`<${ResultTable} res=${out.result} />` : html`<p className="muted">—</p>`}
+        ${out.explanation && html`<h3 style="margin-top:12px">Explanation</h3><p>${out.explanation}</p>`}</section>
+      <section className="panel"><h3>Retrieved context</h3>
+        <div className="chips">${(out.context || []).map(c => html`<span>${c}</span>`)}</div>
+        ${out.attempts && out.attempts.length > 1 && html`<h3 style="margin-top:12px">Repair attempts</h3>
+          ${out.attempts.map((a, i) => html`<p className="muted">#${i + 1}: ${a.error || a.policy || a.verdict || "ok"}</p>`)}`}
+      </section>
+    </div>`}
+  </main>`;
+}
+createRoot(document.getElementById("app")).render(html`<${App} />`);
+</script>
+</body>
+</html>
