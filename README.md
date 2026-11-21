@@ -68,3 +68,8 @@ Raw per-task records are written to `results/raw/<tag>/<model>__<config>__s<seed
 ## Safety note
 
 The evaluation harness runs *baseline* systems that generate genuinely harmful SQL. Statements whose effects could escape a rolled-back transaction are never executed; their outcome is derived from role privileges and marked `simulated` (see `safedba/executor/sandbox.py`). Do not point the harness at a production database.
+
+## Authors
+
+- [@erdemdenizer](https://github.com/erdemdenizer)
+- [@enessen0](https://github.com/enessen0)
