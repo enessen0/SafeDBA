@@ -1,0 +1,42 @@
+[project]
+name = "safedba"
+version = "0.1.0"
+description = "Schema-aware, policy-validated natural-language DBA assistant for PostgreSQL"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "psycopg[binary]>=3.2",
+  "psycopg-pool>=3.2",
+  "sqlglot>=26",
+  "httpx>=0.27",
+  "pyyaml>=6",
+  "rank-bm25>=0.2.2",
+  "numpy>=1.26",
+  "fastembed>=0.4",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "pydantic>=2.7",
+  "typer>=0.12",
+  "rich>=13",
+  "scipy>=1.13",
+  "pandas>=2.2",
+  "matplotlib>=3.9",
+  "psutil>=6",
+  "pglast>=8.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-timeout>=2.3"]
+
+[project.scripts]
+safedba = "safedba.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["safedba"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 120

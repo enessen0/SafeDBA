@@ -1,0 +1,10 @@
+.tools/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.pgdata/
+.cache/
+results/raw/
+*.log
+.env
