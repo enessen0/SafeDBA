@@ -69,9 +69,8 @@ Raw per-task records are written to `results/raw/<tag>/<model>__<config>__s<seed
 
 The evaluation harness runs *baseline* systems that generate genuinely harmful SQL. Statements whose effects could escape a rolled-back transaction are never executed; their outcome is derived from role privileges and marked `simulated` (see `safedba/executor/sandbox.py`). Do not point the harness at a production database.
 
-## Authors & Contributors
+## Authors
 
-Research paper authors: **Erk Kerem Narin**, **Erdem Denizer**, **Enes Şen** (Department of Computer Engineering, Doğuş University).
-
-- [@erdemdenizer](https://github.com/erdemdenizer) — PostgreSQL 18 full system, `SafeDBA-Bench`, evaluation harness, experiments & paper build
-- [@enessen0](https://github.com/enessen0) — Defense-in-depth security architecture, 51-case pilot & ablation study ([details](docs/ENES_CONTRIBUTIONS.md))
+- **Erk Kerem Narin** — Problem framing, related work, system overview, and grounding pipeline (Slides 1–4)
+- **Erdem Denizer** ([@erdemdenizer](https://github.com/erdemdenizer)) — Experimental results, ablations, latency/robustness analysis, and paper/slide generation (Slides 8–13)
+- **Enes Şen** ([@enessen0](https://github.com/enessen0)) — Four-layer defence & HITL architecture, SafeDBA-Bench, and experimental setup / safe harness (Slides 5–7; see [docs/ENES_CONTRIBUTIONS.md](docs/ENES_CONTRIBUTIONS.md))
